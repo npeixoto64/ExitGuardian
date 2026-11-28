@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.25)
+project(stm8_foundation LANGUAGES C)
+
+option(BUILD_FIRMWARE "Build the STM8 firmware instead of host tests" OFF)
+
+add_library(application OBJECT src/app/counter.c src/app/controller.c src/app/validation.c)
+target_include_directories(application PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+
+if(BUILD_FIRMWARE)
+    if(NOT CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+        message(FATAL_ERROR "Use the firmware preset with the STM8 SDCC toolchain")
+    endif()
+    add_executable(firmware src/main.c src/platform/stm8/output.c
+        src/platform/stm8/uart.c src/app/validation_service.c)
+    target_link_libraries(firmware PRIVATE application)
+else()
+    if(CMAKE_CROSSCOMPILING OR CMAKE_C_COMPILER_ID STREQUAL "SDCC")
+        message(FATAL_ERROR "Host tests require a native compiler and a separate build directory")
+    endif()
+    set(CMAKE_C_STANDARD 99)
+    set(CMAKE_C_STANDARD_REQUIRED ON)
+    set(CMAKE_C_EXTENSIONS OFF)
+    set_target_properties(application PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    target_compile_options(application PRIVATE -Wall -Wextra -Werror -pedantic)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

@@ -1,0 +1,97 @@
+schema: stm8-embedded
+
+context: |
+  PROJECT
+  Embedded firmware project targeting STM8L051F3P6.
+
+  TARGET
+  - MCU: STM8L051F3P6
+  - Programming/debugging: ST-Link V2
+  - Hardware validation: real target connected to a PC through UART/serial.
+  - Firmware language: C.
+  - Host-side tools/tests: Python where useful; unit tests execute on x64 PC.
+
+  ENGINEERING PRINCIPLES
+  - Requirements describe WHAT the software shall do, not implementation details.
+  - Requirements must be atomic, measurable, and objectively verifiable.
+  - Avoid dynamic allocation unless justified.
+  - Consider Flash, RAM, timing, power, interrupts, and peripheral limitations.
+  - Keep application logic independent of hardware where practical.
+  - Do not claim tests passed unless they were actually executed.
+
+  REQUIREMENT IDs
+  - Use permanent IDs: SWR-XXX (three-digit minimum; continue numbering as needed).
+  - IDs are unique across the project and must never be reused.
+  - Do not renumber requirements.
+  - Preserve IDs when wording changes without changing the requirement's intent.
+  - If meaning fundamentally changes, retire the old ID and create a new one.
+  - Each requirement includes a verification method and acceptance criteria.
+
+  VERIFICATION TYPES
+  - UT: Unit test on host PC (x64).
+  - IT: Integration test (host or target, as stated).
+  - SVT: Software validation test on target hardware.
+  - INS: Inspection.
+  - ANA: Analysis.
+
+  UNIT TESTS
+  - Run on host PC and do not require the STM8 hardware.
+  - Isolate logic from hardware using interfaces, fakes, mocks, or stubs.
+  - Include nominal, boundary, error, and relevant state-transition cases.
+  - Tests are repeatable and deterministic.
+  - Test names/IDs trace to requirements.
+
+  TARGET VALIDATION
+  - Execute on STM8L051F3P6 hardware.
+  - Flash using ST-Link V2; do not assume a particular flash CLI unless project setup specifies it.
+  - PC communicates with firmware over serial/UART.
+  - Automated scripts should parse structured responses, enforce timeouts,
+    capture logs, and report explicit PASS/FAIL.
+  - Use a stable test protocol, e.g. TEST:<test-id>:PASS or
+    TEST:<test-id>:FAIL:<reason>.
+  - Clearly separate test protocol messages from ordinary debug output.
+  - Mark target tests NOT RUN when hardware or required equipment is unavailable.
+
+  TRACEABILITY
+  Requirement -> design/module -> test ID -> test result/evidence.
+  Requirements without tests, failed tests, and unverified requirements
+  must be explicitly reported.
+
+rules:
+  proposal:
+    - State the problem, scope, out-of-scope items, affected requirements, and risks.
+  specs:
+    - Requirements use permanent SWR-XXX IDs and SHALL language.
+    - Include verification method and measurable acceptance criteria.
+    - Use ADDED, MODIFIED, or REMOVED requirement delta sections.
+    - Never reuse or renumber requirement IDs.
+    - Include a traceability note linking requirements to test IDs.
+  design:
+    - Describe module boundaries, interfaces, hardware dependencies, timing and resource impacts.
+    - Explain how hardware dependencies will be isolated for host unit tests.
+  test-plan:
+    - Every test has a unique test ID and references one or more SWR IDs.
+    - Define test setup, procedure, expected result, and pass/fail criteria.
+    - Distinguish UT, IT, and SVT; specify where each test executes.
+    - Hardware tests must specify UART protocol, timeout, and evidence/logging when applicable.
+  tasks:
+    - Tasks reference affected SWR IDs and test IDs.
+    - Include test implementation and execution tasks, not only firmware coding.
+    - Do not mark test tasks complete without execution evidence.
+    - Include regression tests for affected existing requirements.
+
+operations:
+  apply:
+    guidance:
+      - Work on one logical task at a time and update its checkbox only when complete.
+      - Build and run affected host unit tests after meaningful changes.
+      - Run target tests only when target hardware is available.
+      - Report test results accurately; use NOT RUN when tests were not executed.
+      - Record command, result, and concise evidence for tests.
+      - Review resource usage and target constraints when relevant.
+  archive:
+    guidance:
+      - Summarize implementation and list affected SWR IDs.
+      - Report UT, IT, and SVT results separately.
+      - Include tests not run and remaining requirement gaps.
+      - Confirm specification deltas were incorporated into the project specs.

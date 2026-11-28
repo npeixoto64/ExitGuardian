@@ -1,0 +1,11 @@
+{
+    "SVT-001": {
+        "requirements": [
+            "SWR-006",
+            "SWR-009",
+            "SWR-011"
+        ],
+        "description": "Real-target UART smoke response from compatible test firmware",
+        "requires": "Verified flashed UART-enabled firmware image; internal HSI, PC5 TX, PC6 RX, 115200 8-N-1; accessible serial port and compatible electrical levels"
+    }
+}

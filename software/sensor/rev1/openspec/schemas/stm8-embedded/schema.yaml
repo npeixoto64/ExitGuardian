@@ -1,0 +1,53 @@
+name: stm8-embedded
+version: 1
+description: Requirement-driven embedded firmware change workflow with host unit tests and target UART validation
+
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Change rationale, scope, and affected requirements
+    template: proposal.md
+    instruction: Define the problem, scope, risks, affected SWR IDs, and exclusions.
+    requires: []
+
+  - id: specs
+    generates: specs/**/*.md
+    description: Requirement specification deltas with permanent SWR IDs
+    template: specs.md
+    instruction: Create one or more domain spec delta files. Use ADDED, MODIFIED, or REMOVED sections. Each requirement must have an SWR ID, SHALL statement, verification method, and acceptance criteria. Preserve IDs.
+    requires:
+      - proposal
+
+  - id: design
+    generates: design.md
+    description: Embedded design and implementation approach
+    template: design.md
+    instruction: Describe architecture, module interfaces, hardware dependencies, resource/timing impacts, and how logic will be testable on host.
+    requires:
+      - specs
+
+  - id: test-plan
+    generates: test-plan.md
+    description: Unit, integration, and target software validation test plan
+    template: test-plan.md
+    instruction: Define test IDs, requirement traceability, setup, procedures, expected results, pass criteria, host/target execution, and evidence. Include tests for every requirement or explain why a requirement is verified by inspection or analysis.
+    requires:
+      - specs
+      - design
+
+  - id: tasks
+    generates: tasks.md
+    description: Implementation and verification checklist
+    template: tasks.md
+    instruction: Break work into ordered tasks. Each task references SWR IDs and test IDs. Include implementation, host tests, target validation, regression, and documentation tasks.
+    requires:
+      - proposal
+      - specs
+      - design
+      - test-plan
+
+apply:
+  requires:
+    - tasks
+  tracks: tasks.md
+  instruction: Implement the approved change task by task. Keep traceability current. Run tests and record actual evidence; do not invent results. Mark target validation NOT RUN if hardware is unavailable.

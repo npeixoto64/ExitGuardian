@@ -1,0 +1,7 @@
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR stm8)
+find_program(STM8_SDCC sdcc REQUIRED)
+set(CMAKE_C_COMPILER "${STM8_SDCC}")
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+set(CMAKE_C_FLAGS_INIT "-mstm8 --model-medium --std-c99 --opt-code-size --stack-loc 0x03ff")
+set(CMAKE_EXE_LINKER_FLAGS_INIT "--out-fmt-ihx --code-loc 0x8000 --code-size 0x2000 --data-loc 0x0001 --iram-size 0x0400 -Wl-bSSEG=0x0300")

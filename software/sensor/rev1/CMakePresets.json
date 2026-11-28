@@ -1,0 +1,38 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 25,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "firmware",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/firmware",
+            "toolchainFile": "${sourceDir}/cmake/toolchain-stm8-sdcc.cmake",
+            "cacheVariables": {
+                "BUILD_FIRMWARE": "ON"
+            }
+        },
+        {
+            "name": "host",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/host",
+            "cacheVariables": {
+                "BUILD_FIRMWARE": "OFF",
+                "CMAKE_C_COMPILER": "gcc"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "firmware",
+            "configurePreset": "firmware"
+        },
+        {
+            "name": "host",
+            "configurePreset": "host"
+        }
+    ]
+}

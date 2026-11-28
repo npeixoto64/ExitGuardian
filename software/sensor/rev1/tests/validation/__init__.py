@@ -1,0 +1,1 @@
+"""Explicit UART validation; importing this package never opens hardware."""
