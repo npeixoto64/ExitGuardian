@@ -6,6 +6,14 @@ The workspace has a development container, VS Code tasks, and OpenSpec configura
 Inspection confirmed CMake, Ninja, SDCC, GCC, CTest, and stm8flash are available in the current container. There are no existing capability specifications or active changes to migrate.
 
 ## Scope
+### Approved removal - 2026-11-29
+The user withdrew SWR-010 and IT-009, including the dependency-pin regression,
+from active scope. Their IDs are retired and must not be reused. Fresh-container
+and offline/editor workflow verification is no longer an acceptance gate for
+this change; its earlier NOT RUN evidence is retained as history, not PASS.
+Existing documentation, pinned dependencies, build commands and editor tasks
+remain implemented. INS-004 is retained as supplementary inspection evidence.
+
 ### Approved extension - 2026-11-23
 The user approved the target UART driver and SVT-001 handler with PC5 TX, PC6
 RX, internal HSI and 115200 baud. This supersedes the original UART exclusions
@@ -42,7 +50,6 @@ to their recorded image; rebuild and recheck resources for this extension.
 | SWR-007 | Bound target validation execution | New |
 | SWR-008 | Report unavailable target prerequisites | New |
 | SWR-009 | Preserve test traceability and evidence | New |
-| SWR-010 | Provide repeatable development entry points | New |
 | SWR-011 | Provide HSI/PC5/PC6 UART smoke handler | Approved extension |
 
 ## Risks and constraints

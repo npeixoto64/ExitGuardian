@@ -21,7 +21,6 @@ endfunction()
 
 add_host_c_test(counter_tests unit/test_counter.c UT-001 unit support/fake_output.c)
 add_host_c_test(controller_tests integration/test_controller.c IT-004 integration support/fake_output.c)
-add_host_python_test(IT-009-dependencies integration integration/test_dependencies.py)
 add_host_python_test(UT-002 unit unit/test_protocol.py)
 add_host_python_test(UT-003 unit unit/test_deadline.py)
 add_host_python_test(IT-005 integration integration/test_runner.py CompositionTests)

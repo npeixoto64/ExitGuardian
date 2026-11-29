@@ -1,5 +1,14 @@
 # Test Plan: stm8-project-foundation
 
+## Scope removal - 2026-11-29
+
+The user removed task 4.4, then withdrew SWR-010 and IT-009, including the
+dependency-pin regression. Both IDs are reserved and must not be reused.
+All 25 remaining tracked tasks are complete. Fresh-environment verification
+was not executed or passed; its earlier NOT RUN evidence remains historical,
+not an active acceptance gap in this change. Existing build/editor workflows
+remain implemented. INS-004 is retained as supplementary inspection evidence.
+
 ## Test environment
 
 ### Approved UART extension
@@ -7,6 +16,11 @@ The user-approved SWR-011 extension supersedes the original externally supplied
 image prerequisite: rebuilt firmware supplies the handler for HSI, PC5 TX,
 PC6 RX and 115200 8-N-1. Record its checksum before explicit flashing.
 SVT-001 now also maps to SWR-011; real-target status remains NOT RUN.
+
+Execution update (2026-11-29): the retained 2026-11-27 real-target PASS closes
+task 5.4. The NOT RUN statement above is historical planning context. The
+execution summary and coverage below reflect the evidence review in
+`tests/verification.md`; no new target run occurred during that review.
 
 ### UT-004 - Firmware request parsing and smoke check
 - **Requirement(s):** SWR-011
@@ -55,8 +69,7 @@ SVT-001 now also maps to SWR-011; real-target status remains NOT RUN.
 | SWR-007 | UT-003, IT-006 | UT, IT | Host x64 | Planned |
 | SWR-008 | IT-007, INS-002 | IT, INS | Host/procedure review | Planned |
 | SWR-009 | IT-008, INS-003, SVT-001 | IT, INS, SVT | Host/review/target | Planned |
-| SWR-010 | IT-009, INS-004 | IT, INS | Fresh container/review | Planned |
-| SWR-011 | UT-004, IT-010, IT-001, ANA-001, SVT-001 | UT, IT, ANA, SVT | Host/static and real target, separately | Host/static PASS; SVT NOT RUN |
+| SWR-011 | UT-004, IT-010, IT-001, ANA-001, SVT-001 | UT, IT, ANA, SVT | Host/static and real target, separately | Host/static PASS; SVT PASS on 2026-11-27 |
 
 ## Test cases
 
@@ -159,15 +172,6 @@ SVT-001 now also maps to SWR-011; real-target status remains NOT RUN.
 - **Pass criteria:** No missing required metadata and no successful exit on evidence failure; simulated reports cannot be mistaken for real SVT evidence.
 - **Evidence:** Parsed summaries, schema/field assertions, captured stderr and process results.
 
-### IT-009 - Fresh environment workflow
-- **Requirement(s):** SWR-010
-- **Type / execution:** IT, fresh x64 development container/workspace.
-- **Preconditions / setup:** Disposable environment, documented dependency setup, network available for setup only.
-- **Procedure:** Follow README setup, build firmware and host targets, and run both host suites. Repeat configure/build/test with network disabled after setup. Run validation without target configuration to verify documented NOT RUN behavior. Exercise matching non-hardware editor tasks where available.
-- **Expected result:** No undocumented source, tool, or download is required after setup. CLI/editor outputs and suite selections agree.
-- **Pass criteria:** Build/host commands succeed online and offline after setup; missing-target outcome is nonzero NOT RUN; physical flashing is not triggered.
-- **Evidence:** Fresh-environment setup log, dependency versions, command output, network-isolation method, task invocation results. If a fresh container cannot be created, record NOT RUN rather than substituting the current container as proof.
-
 ### SVT-001 - Real-target UART smoke validation
 - **Requirement(s):** SWR-006, SWR-009, SWR-011
 - **Type / execution:** SVT, STM8L051F3P6 plus PC runner.
@@ -202,7 +206,7 @@ SVT-001 now also maps to SWR-011; real-target status remains NOT RUN.
 - **Evidence:** Reviewed traceability matrix and verification summary.
 
 ### INS-004 - Entry point and dependency review
-- **Requirement(s):** SWR-010
+- **Requirement(s):** None; supplementary inspection of retained development tooling.
 - **Type / execution:** INS, configuration/documentation review.
 - **Setup / procedure:** Compare README commands with presets/tasks; check Unity provenance, serial dependency pin, setup instructions, and real flash helper/output path. Verify the supported STM8 device selector without flashing.
 - **Expected result / pass criteria:** Commands/tasks agree, dependencies are pinned, and Flash is explicit with no test dependency. No automatic hardware access occurs during build/test.
@@ -231,6 +235,12 @@ commands, versions, exits, prior failures and log paths are in
 in [traceability.md](../../../tests/traceability.md). The matrix above identifies
 planned coverage; the outcomes below supersede its planning status.
 
+SVT-001 was updated on 2026-11-29 from retained November 27 evidence. Its image
+SHA256 is `1ed55dc3c4a9b394ecff543811123a61d893fe323ae4a5d7204ae81d04da8980`;
+the corresponding build summary is
+`build/evidence/builds-69a4711d-31aa-4de2-b243-e71f4abce0e5/summary.json`
+(692 Flash bytes, six static RAM bytes). Earlier build results remain historical.
+
 | Test ID | Result | Date/build | Evidence / notes |
 |---|---|---|---|
 | UT-001 | PASS | 2026-11-23 / GCC 13.3.0 | build/host/unit.log; repeated deterministic Unity output |
@@ -245,9 +255,8 @@ planned coverage; the outcomes below supersede its planning status.
 | IT-006 | PASS | 2026-11-23 / simulated | runner.log; both 0.1-second attempts <= 1.1 seconds |
 | IT-007 | PASS | 2026-11-23 / preflight | runner.log; build/evidence/target-prerequisites/summary.json |
 | IT-008 | PASS | 2026-11-23 / simulated | runner.log; metadata and evidence failures |
-| IT-009 | NOT RUN | No container runtime/CLI/socket | Dependency subcheck passes; full fresh/offline/editor acceptance remains open |
 | IT-010 | PASS | 2026-11-23 / native UART fake | build/host/uart-service.log and uart-regression.log |
-| SVT-001 | NOT RUN | UART image built, not flashed/validated | USB adapters detected; last inspection found no container serial node; no target operation performed |
+| SVT-001 | PASS | 2026-11-27 / real target, 692-byte UART image | build/evidence/svt-001-20261127T145309Z-82ef4ca7-retry/{summary.json,uart.jsonl}; adjacent -flash.log and -firmware.sha256; exit 0, matching response in 0.018899650 s |
 | INS-001 | PASS | 2026-11-23 / inspection | tests/traceability.md; implemented ownership and includes |
 | INS-002 | PASS | 2026-11-23 / inspection | Target README and recorded unavailable prerequisites |
 | INS-003 | PASS | 2026-11-23 / inspection | tests/traceability.md; all cases mapped, gaps explicit |
@@ -256,7 +265,7 @@ planned coverage; the outcomes below supersede its planning status.
 
 ## Coverage / gaps
 - Verified within specified host/static scope: SWR-001 through SWR-005, SWR-007, SWR-008.
-- Partially verified: SWR-006, SWR-009 and SWR-011 lack SVT-001 evidence; SWR-010 lacks full IT-009 evidence. UART regression passed 12 CTest entries; updated cross-build evidence is build/evidence/uart-build-isolation/summary.json.
-- No unresolved failures in executed checks. Earlier implementation/checker failures and their corrections are preserved in tests/verification.md. Controlled failing fixtures are intentional.
+- SWR-006, SWR-009 and SWR-011 now have real SVT-001 PASS evidence in addition to their recorded host/static checks. The withdrawn fresh-environment case is not an active acceptance gate; no fresh-environment PASS is claimed.
+- Earlier hardware timeouts and the port-lock NOT RUN are preserved in tests/verification.md, followed by the successful November 27 invocation. No root cause for those earlier timeouts is inferred from the later PASS. Controlled failing host fixtures are intentional.
 - Justified INS / ANA verification: ownership, documentation, traceability, task wiring, and static resource bounds need inspection/analysis in addition to executable checks where applicable.
-- Remaining risks: native/SDCC semantic differences, unmeasured runtime stack/timing/power, HSI tolerance, actual serial access, electrical compatibility and flashed image identity. SVT-001 remains NOT RUN; report SWR-006/SWR-009/SWR-011 target evidence as incomplete rather than implying full target validation.
+- Remaining risks: native/SDCC semantic differences outside the smoke case, unmeasured runtime stack/timing/power, HSI tolerance, and the protocol's cross-invocation correlation limitation. Future hardware runs must recheck serial access, safe electrical levels and flashed image identity. SVT-001 PASS does not establish all-peripheral or electrical validation.

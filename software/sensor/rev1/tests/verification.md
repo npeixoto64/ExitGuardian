@@ -1,5 +1,85 @@
 # Verification evidence
 
+## Scope removal - 2026-11-29
+
+The user withdrew SWR-010 and IT-009 after removing task 4.4, and also requested
+removal of the dependency-pin regression. Both IDs remain reserved and must not
+be reused. Fresh-container/offline/editor validation is no longer an acceptance
+gate for this change. No execution or PASS is claimed for that withdrawn case.
+Existing commands, editor tasks and dependency pins remain implemented; INS-004
+is retained as supplementary inspection evidence. All 25 tracked tasks remain
+complete. Earlier statements below that these IDs remain active or incomplete
+describe the scope at the time and are preserved as historical evidence.
+
+Removal checks on 2026-11-29: `openspec validate stm8-project-foundation --strict`
+passed. A Node assertion check confirmed ten active requirements and 19 retained
+cases mapped, with neither retired ID in active task references or table rows.
+`cmake --preset host` passed; JSON CTest discovery contained 11 tests and no
+dependency-pin regression. `cmake --build --preset host` passed (no work), then
+`ctest --test-dir build/host -R '^IT-003-discovery$' --output-on-failure --no-tests=error --output-log build/host/scope-removal-discovery.log`
+passed, exit 0. This focused check covers suite selection and controlled failure
+propagation after removal; it is not a new full-regression or hardware run.
+
+## Task 4.4 prerequisite recheck - 2026-11-29
+
+IT-009 remains NOT RUN. In the current development container,
+`command -v docker`, `command -v podman`, and `command -v devcontainer`
+returned no executable paths. Socket checks with `test -S` found neither
+`/var/run/docker.sock` nor `/run/podman/podman.sock`. No fresh container was
+created, and no fresh dependency setup, offline repetition or editor-task
+verification was executed during this recheck.
+
+Task 4.4 explicitly requires fresh-environment evidence and must remain
+unchecked when fresh-container tooling is unavailable. Existing-container
+build/test results are not a substitute. Resume from a host with a working
+container runtime: create a disposable fresh workspace/container from the
+documented configuration, record setup, run firmware/host builds and both
+host suites, repeat with networking disabled after setup, check missing-target
+NOT RUN behavior, and exercise the non-hardware editor tasks. Preserve the
+commands, exits, environment identity and network-isolation evidence. Do not
+delete the existing workspace or its hardware evidence to create this fixture.
+
+Progress remains 25/26 tasks complete; SWR-010's full IT-009 acceptance is open.
+
+## Task 5.4 evidence review - 2026-11-29
+
+SVT-001 passed on actual hardware on 2026-11-27 at 14:53:37 UTC. This
+review reconciles retained evidence; no new flash, reset or serial operation
+was performed on 2026-11-29. The older FAIL and NOT RUN outcomes below remain
+historical evidence, not the current SVT result.
+
+- Run: `build/evidence/svt-001-20261127T145309Z-82ef4ca7-retry/`.
+	`summary.json` records real mode, started=true, PASS, exit 0, and
+	0.018899650 seconds elapsed against a five-second deadline (six-second
+	completion bound). It maps SWR-006, SWR-009 and SWR-011.
+- `uart.jsonl` records one `RUN:SVT-001\n` transmission and the fragmented
+	response `TEST:SVT-001:PASS\n`, received after transmission and before the
+	deadline. The summary retains the exact runner command and environment.
+- Serial configuration: `/dev/ttyUSB0`, 115200 baud, 8-N-1, no flow control.
+	Target configuration: STM8L051F3P6, internal HSI, PC5 TX / PC6 RX and ST-Link
+	V2, as documented in the target procedure. No voltage, runtime stack, timing
+	margin or power measurement is inferred from this smoke-test result.
+- Image SHA256:
+	`1ed55dc3c4a9b394ecff543811123a61d893fe323ae4a5d7204ae81d04da8980`.
+	The adjacent `svt-001-20261127T145309Z-82ef4ca7-firmware.sha256` matches
+	both the run's firmware ID and the current `build/firmware/firmware.ihx`.
+	`svt-001-20261127T145309Z-82ef4ca7-flash.log` records ST-Link programming
+	of that image path: 692 bytes at 0x8000, OK, Bytes written: 692. The earlier
+	November 23 read-back/reset logs belong to a different image and are not
+	reused as proof of read-back/reset for this run.
+- Build evidence: `build/evidence/builds-69a4711d-31aa-4de2-b243-e71f4abce0e5/summary.json`
+	records PASS, the same image checksum, source checksums, 692 Flash bytes,
+	six static RAM bytes and zero host SDCC sentinel invocations.
+- Prior November 27 attempts are preserved: `svt-001-20261127T144626Z-3937d3f4/`
+	timed out (FAIL, exit 1); `svt-001-20261127T145309Z-82ef4ca7/` could not
+	exclusively lock the serial port (NOT RUN, exit 2, no request sent).
+	The successful retry is a separate invocation, not an automatic retry.
+
+This evidence closes task 5.4's real-target smoke execution and evidence scope.
+Task 4.4 (IT-009, fresh-container/offline/editor workflow) remains incomplete.
+The protocol's cross-invocation correlation limitation and unmeasured physical
+properties remain as documented; this is not validation of all peripherals.
+
 ## Real target attempt - 2026-11-23 12:56 UTC
 
 The user explicitly requested compile, flash and serial capture. Firmware

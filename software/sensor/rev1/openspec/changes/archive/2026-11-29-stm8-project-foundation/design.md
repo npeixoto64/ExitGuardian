@@ -1,6 +1,10 @@
 # Design: stm8-project-foundation
 
 ## Overview
+Scope update (2026-11-29): SWR-010 and IT-009 were withdrawn, including the
+dependency-pin regression. The implemented build/editor workflow and dependency
+setup below are retained design choices, not fresh-environment acceptance gates.
+
 Approved UART extension (2026-11-23): configure nominal 16 MHz HSI, USART1 at
 115200 8-N-1 and PC5/PC6 via SYSCFG remapping. A polling interface reports
 no-data, byte or receive-error. A bounded portable parser accepts only
@@ -61,14 +65,14 @@ Do not create empty placeholders for speculative peripherals. Each introduced di
 ## Architecture / module changes
 | Module | Responsibility | Change |
 |---|---|---|
-| Root CMake/presets | Choose firmware or host mode with distinct caches | New; SWR-002, SWR-003, SWR-010 |
+| Root CMake/presets | Choose firmware or host mode with distinct caches | New; SWR-002, SWR-003 |
 | Portable application | Small bounded counter plus controller calling an output interface | New example; SWR-004, SWR-005 |
 | Platform interface | Publish a byte-sized example state without leaking device types | New; SWR-001, SWR-003 |
 | STM8 adapter/main | Compose counter, polling UART and portable validation service | New; SWR-002, SWR-011 |
 | Unit suite | Isolate counter behavior and runner parser/deadline logic | New; SWR-004, SWR-006, SWR-007 |
 | Integration suite | Exercise controller/counter/fake and runner/transport/evidence interactions | New; SWR-005 through SWR-009 |
 | Validation runner | Explicit UART request, deadline, parsing, transcript and summary | New; SWR-006 through SWR-009 |
-| Documentation/editor tasks | Stable entry points and traceability | New/update; SWR-001, SWR-009, SWR-010 |
+| Documentation/editor tasks | Stable entry points and traceability | New/update; SWR-001, SWR-009 |
 
 ```text
                          portable application
