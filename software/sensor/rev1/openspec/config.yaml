@@ -69,6 +69,12 @@ rules:
   design:
     - Describe module boundaries, interfaces, hardware dependencies, timing and resource impacts.
     - Explain how hardware dependencies will be isolated for host unit tests.
+    - Create PlantUML sources in diagrams/*.puml within the change directory as supporting design files, not separate workflow artifacts.
+    - Include only diagrams relevant to the change, such as architecture, sequence, or state-machine diagrams; explain when none are needed.
+    - Link each diagram source from design.md using a relative path, describe its purpose, and identify the relevant SWR IDs.
+    - Keep diagram sources consistent with the written design and self-contained with @startuml and @enduml; avoid remote includes.
+    - Retain diagram sources with the archived change; spec synchronization does not consolidate them into current architecture documentation.
+    - Rendering is optional; keep generated images under build/ and do not claim syntax validation or rendering unless it was executed.
   test-plan:
     - Every test has a unique test ID and references one or more SWR IDs.
     - Define test setup, procedure, expected result, and pass/fail criteria.

@@ -22,7 +22,7 @@ artifacts:
     generates: design.md
     description: Embedded design and implementation approach
     template: design.md
-    instruction: Describe architecture, module interfaces, hardware dependencies, resource/timing impacts, and how logic will be testable on host.
+    instruction: Describe architecture, module interfaces, hardware dependencies, resource/timing impacts, and how logic will be testable on host. Create relevant, self-contained PlantUML sources under diagrams/*.puml within the change directory as supporting files. Link them from design.md with their purpose and relevant SWR IDs, or explain why no diagrams are needed. Keep diagrams consistent with the written design; rendering is optional and generated images belong under build/.
     requires:
       - specs
 
