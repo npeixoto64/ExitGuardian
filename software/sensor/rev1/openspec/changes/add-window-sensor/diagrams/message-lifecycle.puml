@@ -1,0 +1,41 @@
+@startuml
+title One normal sensor transaction
+participant "Sensor foreground" as app
+participant "Battery ADC" as adc
+participant "LED" as led
+participant "CC1101 / SPI" as radio
+participant "EXTI event latch" as irq
+participant "Validation UART only" as uart
+app -> app : select recognized event; enter busy (no queue)
+app -> adc : fresh sample (LED off, radio asleep)
+adc --> app : millivolts or error
+alt valid measurement
+  app -> app : encode immutable five-byte packet
+  app -> led : on; start 200 ms deadline
+  app -> radio : wake, SO-ready, load FIFO, STX
+  opt validation profile
+    app -> uart : LOG:TX:payload:EVENT=cause
+  end
+  radio -> irq : GDO0 sync / end edges
+  irq --> app : captured transaction events
+  alt radio completes before LED deadline
+    app -> radio : verify completion; SPWD; CSn high
+    app -> led : off at 200 ms
+  else LED deadline precedes radio completion
+    app -> led : off at 200 ms (do not abort TX)
+    app -> radio : verify later completion; SPWD; CSn high
+  end
+else ADC error
+  app -> app : bounded failure path; no fabricated packet
+end
+app -> app : clear stale contact/gesture state; silently re-baseline reed
+app -> app : re-arm inputs (held button requires release); return idle
+app -> app : service eligible idle work or enter production Halt
+note over app,irq
+Input interrupts remain enabled during work.
+Reed/button activity during busy is discarded, never replayed.
+GDO0 and timers still complete the active event.
+Radio deadline failure uses bounded recovery,
+not the normal-completion path.
+end note
+@enduml
