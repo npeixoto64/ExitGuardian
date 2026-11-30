@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 
 
-def read_image(path):
+def read_image(path, allow_ram=False):
     memory = {}
     base = 0
     ended = False
@@ -19,7 +19,8 @@ def read_image(path):
         if kind == 0:
             for offset, value in enumerate(payload):
                 location = base + address + offset
-                if not 0x8000 <= location < 0xA000 or location in memory:
+                permitted = 0x8000 <= location < 0xA000 or (allow_ram and 0x0100 <= location < 0x0300)
+                if not permitted or location in memory:
                     raise ValueError(f"Overlapping/out-of-Flash address 0x{location:06x}")
                 memory[location] = value
         elif kind == 1 and not payload and address == 0:
@@ -41,6 +42,7 @@ def check_map(path):
     if not regions:
         raise ValueError("No SDCC map regions found")
     ram = 0
+    allocations = []
     for name, address_text, size_text in regions:
         address, size = int(address_text, 16), int(size_text, 16)
         if not size:
@@ -49,6 +51,12 @@ def check_map(path):
             if not (1 <= address and address + size <= 0x300):
                 raise ValueError(f"Static RAM overlaps stack budget: {name}")
             ram += size
+            allocations.append((address, address + size, name))
+        elif name == "RAMCODE":
+            if not (0x100 <= address and address + size <= 0x300):
+                raise ValueError("RAM code overlaps stack or leaves its reserved window")
+            ram += size
+            allocations.append((address, address + size, name))
         elif name == "SSEG":
             if not (0x300 <= address and address + size <= 0x400):
                 raise ValueError("Stack marker outside reserved RAM")
@@ -57,6 +65,10 @@ def check_map(path):
                 raise ValueError(f"Code region outside Flash: {name}")
         else:
             raise ValueError(f"Unexpected nonempty region: {name}")
+    allocations.sort()
+    for previous, current in zip(allocations, allocations[1:]):
+        if previous[1] > current[0]:
+            raise ValueError(f"Overlapping RAM areas: {previous[2]} and {current[2]}")
     if re.search(r"unity|fake_output|test_counter|test_controller", text, re.IGNORECASE):
         raise ValueError("Host test dependency appears in firmware map")
     return ram

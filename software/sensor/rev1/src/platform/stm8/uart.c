@@ -1,47 +1,12 @@
 #include "platform/uart.h"
+#include "stm8l15x.h"
 
-#define REGISTER8(address) (*(volatile uint8_t *)(address))
-#define PC_ODR REGISTER8(0x500a)
-#define PC_DDR REGISTER8(0x500c)
-#define PC_CR1 REGISTER8(0x500d)
-#define PC_CR2 REGISTER8(0x500e)
-#define SYSCFG_RMPCR1 REGISTER8(0x509e)
-#define CLK_CKDIVR REGISTER8(0x50c0)
-#define CLK_ICKCR REGISTER8(0x50c2)
-#define CLK_PCKENR1 REGISTER8(0x50c3)
-#define CLK_ECKCR REGISTER8(0x50c6)
-#define CLK_SCSR REGISTER8(0x50c7)
-#define USART_SR REGISTER8(0x5230)
-#define USART_DR REGISTER8(0x5231)
-#define USART_BRR1 REGISTER8(0x5232)
-#define USART_BRR2 REGISTER8(0x5233)
-#define USART_CR1 REGISTER8(0x5234)
-#define USART_CR2 REGISTER8(0x5235)
-#define USART_CR3 REGISTER8(0x5236)
-#define USART_CR4 REGISTER8(0x5237)
-#define USART_CR5 REGISTER8(0x5238)
-
-#define PC5_TX 0x20
-#define PC6_RX 0x40
-#define HSI_SOURCE 0x01
-#define HSI_ENABLE 0x01
-#define HSI_READY 0x02
-#define LSE_ENABLE 0x04
-#define USART_CLOCK 0x20
-#define USART_REMAP_MASK 0x30
-#define USART_REMAP_PC5_PC6 0x20
-#define USART_DISABLE 0x20
-#define USART_TX_RX_ENABLE 0x0c
-#define USART_TX_EMPTY 0x80
-#define USART_TX_COMPLETE 0x40
-#define USART_RX_READY 0x20
-#define USART_RX_ERRORS 0x0f
 #define POLL_LIMIT 65535u
 
-static bool wait_set(volatile uint8_t *reg, uint8_t mask)
+static bool wait_usart(USART_FLAG_TypeDef flag)
 {
     uint16_t remaining = POLL_LIMIT;
-    while ((*reg & mask) == 0) {
+    while (USART_GetFlagStatus(USART1, flag) == RESET) {
         if (--remaining == 0) {
             return false;
         }
@@ -51,49 +16,54 @@ static bool wait_set(volatile uint8_t *reg, uint8_t mask)
 
 bool platform_uart_init(void)
 {
-    if (CLK_SCSR != HSI_SOURCE || (CLK_ECKCR & LSE_ENABLE) != 0) {
+    uint16_t remaining = POLL_LIMIT;
+    if (CLK_GetSYSCLKSource() != CLK_SYSCLKSource_HSI || (CLK->ECKCR & CLK_ECKCR_LSEON) != 0) {
         return false;
     }
-    CLK_ICKCR |= HSI_ENABLE;
-    if (!wait_set(&CLK_ICKCR, HSI_READY)) {
-        return false;
+    CLK_HSICmd(ENABLE);
+    while (CLK_GetFlagStatus(CLK_FLAG_HSIRDY) == RESET) {
+        if (--remaining == 0) {
+            return false;
+        }
     }
-    CLK_CKDIVR = 0;
-    CLK_PCKENR1 |= USART_CLOCK;
-    USART_CR1 = USART_DISABLE;
-    USART_CR2 = 0;
-    SYSCFG_RMPCR1 = (SYSCFG_RMPCR1 & (uint8_t)~USART_REMAP_MASK) | USART_REMAP_PC5_PC6;
-    PC_ODR |= PC5_TX;
-    PC_DDR = (PC_DDR & (uint8_t)~PC6_RX) | PC5_TX;
-    PC_CR1 |= PC5_TX | PC6_RX;
-    PC_CR2 = (PC_CR2 & (uint8_t)~PC6_RX) | PC5_TX;
-    USART_CR3 = 0;
-    USART_CR4 = 0;
-    USART_CR5 = 0;
-    USART_BRR2 = 0x0b;
-    USART_BRR1 = 0x08;
-    USART_CR1 = 0;
-    USART_CR2 = USART_TX_RX_ENABLE;
+    CLK_SYSCLKDivConfig(CLK_SYSCLKDiv_1);
+    CLK_PeripheralClockConfig(CLK_Peripheral_USART1, ENABLE);
+    USART_DeInit(USART1);
+    USART_Cmd(USART1, DISABLE);
+    SYSCFG_REMAPPinConfig(REMAP_Pin_USART1TxRxPortC, ENABLE);
+    GPIO_Init(GPIOC, GPIO_Pin_5, GPIO_Mode_Out_PP_High_Fast);
+    GPIO_Init(GPIOC, GPIO_Pin_6, GPIO_Mode_In_PU_No_IT);
+    USART_DMACmd(USART1, (USART_DMAReq_TypeDef)(USART_DMAReq_TX | USART_DMAReq_RX), DISABLE);
+    USART_SmartCardCmd(USART1, DISABLE);
+    USART_SmartCardNACKCmd(USART1, DISABLE);
+    USART_HalfDuplexCmd(USART1, DISABLE);
+    USART_IrDAConfig(USART1, USART_IrDAMode_Normal);
+    USART_IrDACmd(USART1, DISABLE);
+    USART_ITConfig(USART1, USART_IT_ERR, DISABLE);
+    USART_Init(USART1, 115200UL, USART_WordLength_8b, USART_StopBits_1,
+               USART_Parity_No, (USART_Mode_TypeDef)(USART_Mode_Tx | USART_Mode_Rx));
+    USART_Cmd(USART1, ENABLE);
     return true;
 }
 
 UartReceive platform_uart_receive(uint8_t *byte)
 {
-    uint8_t status = USART_SR;
-    if ((status & USART_RX_READY) == 0) {
+    uint8_t status = USART1->SR;
+    if ((status & USART_SR_RXNE) == 0) {
         return UART_IDLE;
     }
-    *byte = USART_DR;
-    return (status & USART_RX_ERRORS) != 0 ? UART_ERROR : UART_BYTE;
+    *byte = USART_ReceiveData8(USART1);
+    return (status & (USART_SR_OR | USART_SR_NF | USART_SR_FE | USART_SR_PE)) != 0
+        ? UART_ERROR : UART_BYTE;
 }
 
 bool platform_uart_write(const char *text)
 {
     while (*text != '\0') {
-        if (!wait_set(&USART_SR, USART_TX_EMPTY)) {
+        if (!wait_usart(USART_FLAG_TXE)) {
             return false;
         }
-        USART_DR = (uint8_t)*text++;
+        USART_SendData8(USART1, (uint8_t)*text++);
     }
-    return wait_set(&USART_SR, USART_TX_COMPLETE);
+    return wait_usart(USART_FLAG_TC);
 }

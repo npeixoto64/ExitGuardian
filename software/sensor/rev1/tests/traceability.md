@@ -1,5 +1,55 @@
 # Requirement and verification traceability
 
+## Current driver integration: 2026-11-30
+
+This section supersedes current-status statements in the historical foundation
+review below. Foundation requirements are retained in
+openspec/specs/project-foundation/spec.md; the six additions are in
+openspec/changes/integrate-stm8l-peripheral-drivers/specs/stm8l-peripheral-drivers/spec.md.
+SWR-010 and IT-009 remain retired. Review by GitHub Copilot is evidence
+inspection, not independent certification. No Git revision is available.
+
+| Requirement | Implemented ownership | Verification and result |
+|---|---|---|
+| SWR-001 | Ownership READMEs, third_party/stm8l, target/private-helper boundary | INS-001 retained; INS-005/006 final PASS |
+| SWR-002 | CMake/toolchain, check_firmware, optional RAM packer | IT-001, ANA-001 PASS;3419 Flash/6 static RAM, stack high-water unmeasured |
+| SWR-003 | Separate build branches, check_builds, standalone UT-005 | IT-002 PASS;zero native SDCC/MMIO/target-fixture dependencies |
+| SWR-004 | Counter and discovery/failure fixtures | UT-001, IT-003 PASS |
+| SWR-005 | Controller and injected transport composition | IT-004, IT-005 PASS, simulated where applicable |
+| SWR-006 | Protocol/runner and target handler | UT-002, IT-005 PASS;new real SVT-001 PASS |
+| SWR-007 | Runner deadlines/bounds | UT-003, IT-006 PASS, host scope |
+| SWR-008 | Prerequisite handling and target procedure | IT-007, INS-002 PASS;explicit electrical/wiring authorization retained |
+| SWR-009 | Evidence records and this matrix | IT-008 PASS;INS-003 final review below;real flash/response identity retained |
+| SWR-011 | Portable parser/service and migrated UART | UT-004, IT-010, IT-001, ANA-001, real SVT-001 PASS |
+| SWR-012 | Vendor manifest, six patches, license and verifier | INS-005 PASS;54 baseline identities/52 adapted source-header files |
+| SWR-013 | Device inventory, all22-module SDCC archive | INS-006, IT-011, ANA-002, IT-001/002, ANA-001 PASS;399 public definitions |
+| SWR-014 | src/platform/stm8/uart.c, unchanged public interfaces | INS-007, IT-010 and migrated-image SVT-001 PASS |
+| SWR-015 | stm8l_baud.c used by USART_Init, UT-005 | UT-005, ANA-003 PASS;139 with BRR2=0x0b then BRR1=0x08 |
+| SWR-016 | Bounded vendor polls, saved SR and portable error handling | INS-007, ANA-003, UT-004, IT-010 PASS;including errored-LF recovery |
+| SWR-017 | RAM object/copy/packer and linked caller fixtures | IT-012, ANA-002 PASS;317 RAM-code+68 data bytes, both negatives rejected;no physical Flash-operation claim |
+
+Current case evidence is indexed in verification.md. All5 native unit and7
+integration CTest entries passed. The 2026-11-30 real run is
+build/evidence/svt-001-20261130-migrated-a7e4132c/: PASS, exit0,
+0.022647320000032778 seconds,115200 8-N-1/no flow control on /dev/ttyUSB0.
+Its adjacent preflight and flash-retry log bind it to the image SHA256
+adc8b017f286357acba5af766d873984c89d41233d16fa71e7317b07de0400b1.
+The initial sandbox USB-open failure is retained separately; it was not a UART
+attempt. The one real UART request passed; no failed UART run was overwritten.
+
+INS-003 acceptance review covers all16 active requirements: licensing gate
+resolved before import; all modules classified by hardware; missing-definition
+negative detects incomplete linkage; full RAM paths/copy/return/interrupt
+preconditions and stack-overlap/Flash-dependency negatives retained; production
+helper rounding and bounds tested; UART source/status/poll/TC behavior reviewed;
+and fresh authorized physical PASS tied to the migrated image. No host result
+is substituted for target execution. Existing19 cases plus INS-005/006/007,
+IT-011/012, UT-005 and ANA-002/003 yield27 retained case IDs (including
+supplementary INS-004). Physical peripheral coverage beyond UART, runtime stack,
+power and oscillator tolerance remain outside the verified claims.
+
+## Historical foundation review
+
 Reviewed by GitHub Copilot on 2026-11-23 against the implemented files and
 recorded commands. This is a code/evidence inspection, not independent
 certification. Requirements and acceptance criteria remain in

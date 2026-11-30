@@ -1,5 +1,65 @@
 # Verification evidence
 
+## Driver integration and real UART PASS: 2026-11-30
+
+Current image SHA256:
+adc8b017f286357acba5af766d873984c89d41233d16fa71e7317b07de0400b1.
+SDCC4.2.0 #13081, medium model, STM8L05X_LD_VL.3419 Flash bytes,6 static
+RAM bytes, no production RAM-code/load reservation, SP0x03ff. Root CMake was
+reread after reported edits; configure/build returned zero with no work and
+the same image hash. Resource/call-depth analysis is in cmake/target-memory.md.
+
+| Case | Current result | Evidence under build/evidence/ |
+|---|---|---|
+| UT-001..005 | PASS,5 CTest entries | unit-20261130.log;UT-005 production helper also in ut-005-20261130.log |
+| IT-003..008, IT-010 | PASS,7 CTest entries | integration-20261130.log;portable UART boundaries in uart-boundaries-20261130.log |
+| IT-001 | PASS | stm8l-final-clean-20261130.log and builds-1124fd40-9ee1-4715-976f-82a1e2db3b0c/summary.json |
+| IT-002 | PASS | Same builds summary, sentinel_invocations0, exact native source/dependency checks |
+| IT-011 | PASS | it-011-20261130T114643Z-4ab9ff4f/summary.json;22 modules/399 APIs,header/CPU checks,I2C vectors,missing-definition negative |
+| IT-012, ANA-002 | PASS,static only | it-012-20261130T114643Z-1b53be8f/summary.json;RAM load/run/copy,reviewed instructions,two real linked negatives |
+| ANA-001 | PASS,static only | cmake/target-memory.md;ANA-003 retained image/map |
+| INS-005, INS-006 | PASS | Final vendor reproduction and cited device inventory recorded in change implementation-review.md |
+| INS-007, ANA-003 | PASS | ana-003-20261130T114644Z-c241b8d7/summary.json and change uart-review.md |
+| SVT-001 | PASS,real | svt-001-20261130-migrated-a7e4132c/summary.json and uart.jsonl;adjacent preflight/flash logs |
+| INS-003 | PASS | traceability.md and change test-plan.md;strict OpenSpec and structured evidence checks |
+
+Hardware authorization was explicit. User confirmed3.3 V target/UART levels,
+PC5 to adapter RX,PC6 from adapter TX,common GND,correct SWIM wiring and closed
+monitors. FT232R0403:6001 serialBG03ENXV was available at/dev/ttyUSB0;
+ST-Link V2 USB0483:3748 was present. No visible process fd held the UART;
+runner uses exclusive=True. These are user-confirmed electrical conditions,
+not voltage measurements by the assistant.
+
+`bash tools/flash.sh build/firmware/firmware.ihx` first failed to open USB in
+the sandbox, before any reported write. The explicitly authorized outside-sandbox
+retry exited0 and reported3419 bytes written at0x8000. Both logs are retained
+as svt-001-20261130-migrated-a7e4132c-flash.log and -flash-retry.log. The user
+then confirmed board reset and monitors closed. Only production firmware was
+programmed; no RAM fixture or Flash-write API exercise occurred.
+
+The exact runner command is in summary.json: real mode,115200 8-N-1,no flow
+control,/dev/ttyUSB0,timeout5,matching firmware ID. One TX request
+RUN:SVT-001\n was followed by fragmented RX that joins to TEST:SVT-001:PASS\n.
+Run time2026-11-30T11:59:02.587581Z to11:59:02.610233Z, elapsed
+0.022647320000032778 seconds,exit0. No serial retry was performed. This is
+fresh migrated-image evidence, not the older November27 PASS.
+
+Earlier patch/harness/isolation failures remain in their evidence directories
+and are explained in the change implementation-review.md and ram-execution.md.
+The old NOT RUN hardware status is superseded only for this verified image.
+Stack high-water,physical Flash operations,other peripheral behavior,voltage
+measurements and timing/power margins remain unmeasured. The C/C++ editor's
+intrinsics.h diagnostic is a configurationProvider issue;actual SDCC builds
+pass. Historical foundation sections below retain their original dates/scope.
+
+Final INS-003 found the earlier relative CTest --output-log paths had not
+created logs at their documented locations. All5 unit and7 integration cases,
+plus focused UT-005 and UT-004/IT-010, were rerun successfully with absolute
+/workspace/build/evidence/ paths. The named logs now contain these fresh PASS
+results. No firmware or hardware rerun was required. Structured checks verify
+all final target summaries,zero sentinel calls,16 active requirement rows,and
+the real response/flash/current-image identity. Strict OpenSpec validation passes.
+
 ## Scope removal - 2026-11-29
 
 The user withdrew SWR-010 and IT-009 after removing task 4.4, and also requested

@@ -1,0 +1,94 @@
+--- a/src/stm8l15x_tim2.c
++++ b/src/stm8l15x_tim2.c
+@@ -101,7 +101,7 @@
+   */
+ 
+ /* Includes ------------------------------------------------------------------*/
+-#include "stm8l15x_TIM2.h"
++#include "stm8l15x_tim2.h"
+ 
+ /** @addtogroup STM8L15x_StdPeriph_Driver
+   * @{
+@@ -456,7 +456,7 @@
+ }
+ 
+ /**
+-  * @brief  Selects the TIM’s One Pulse Mode.
++  * @brief  Selects the TIMï¿½s One Pulse Mode.
+   * @param  TIM2_OPMode: Specifies the OPM Mode to be used.
+   *          This parameter can be one of the following values:
+   *            @arg TIM2_OPMode_Single: Single one Pulse mode (OPM Active)
+@@ -1493,7 +1493,7 @@
+ }
+ 
+ /**
+-  * @brief  Clears the TIM’s pending flags.
++  * @brief  Clears the TIMï¿½s pending flags.
+   * @param  TIM2_FLAG: Specifies the flag to clear.
+   *          This parameter can be any combination of the following values:
+   *            @arg TIM2_FLAG_Update: Update
+@@ -1507,7 +1507,7 @@
+ {
+   /* Check the parameters */
+   assert_param(IS_TIM2_CLEAR_FLAG((uint16_t)TIM2_FLAG));
+-  /* Clear the flags (rc_w0) clear this bit by writing 0. Writing ‘1’ has no effect*/
++  /* Clear the flags (rc_w0) clear this bit by writing 0. Writing ï¿½1ï¿½ has no effect*/
+   TIM2->SR1 = (uint8_t)(~(uint8_t)(TIM2_FLAG));
+   TIM2->SR2 = (uint8_t)(~(uint8_t)((uint16_t)TIM2_FLAG >> 8));
+ }
+@@ -2007,7 +2007,7 @@
+ }
+ 
+ /**
+-  * @brief  Enables or Disables the TIM’s Hall sensor interface.
++  * @brief  Enables or Disables the TIMï¿½s Hall sensor interface.
+   * @param  NewState: The new state of the TIM2 Hall sensor interface.
+   *          This parameter can be ENABLE or DISABLE
+   * @retval None
+--- a/src/stm8l15x_tim3.c
++++ b/src/stm8l15x_tim3.c
+@@ -101,7 +101,7 @@
+   */
+ 
+ /* Includes ------------------------------------------------------------------*/
+-#include "stm8l15x_TIM3.h"
++#include "stm8l15x_tim3.h"
+ 
+ /** @addtogroup STM8L15x_StdPeriph_Driver
+   * @{
+@@ -456,7 +456,7 @@
+ }
+ 
+ /**
+-  * @brief  Selects the TIM’s One Pulse Mode.
++  * @brief  Selects the TIMï¿½s One Pulse Mode.
+   * @param  TIM3_OPMode: Specifies the OPM Mode to be used.
+   *          This parameter can be one of the following values:
+   *            @arg TIM3_OPMode_Single: Single one Pulse mode (OPM Active)
+@@ -1493,7 +1493,7 @@
+ }
+ 
+ /**
+-  * @brief  Clears the TIM’s pending flags.
++  * @brief  Clears the TIMï¿½s pending flags.
+   * @param  TIM3_FLAG: Specifies the flag to clear.
+   *          This parameter can be any combination of the following values:
+   *            @arg TIM3_FLAG_Update: Update
+@@ -1507,7 +1507,7 @@
+ {
+   /* Check the parameters */
+   assert_param(IS_TIM3_CLEAR_FLAG((uint16_t)TIM3_FLAG));
+-  /* Clear the flags (rc_w0) clear this bit by writing 0. Writing ‘1’ has no effect*/
++  /* Clear the flags (rc_w0) clear this bit by writing 0. Writing ï¿½1ï¿½ has no effect*/
+   TIM3->SR1 = (uint8_t)(~(uint8_t)(TIM3_FLAG));
+   TIM3->SR2 = (uint8_t)(~(uint8_t)((uint16_t)TIM3_FLAG >> 8));
+ }
+@@ -2007,7 +2007,7 @@
+ }
+ 
+ /**
+-  * @brief  Enables or Disables the TIM’s Hall sensor interface.
++  * @brief  Enables or Disables the TIMï¿½s Hall sensor interface.
+   * @param  NewState: The new state of the TIM3 Hall sensor interface.
+   *          This parameter can be ENABLE or DISABLE
+   * @retval None

@@ -70,3 +70,55 @@ and `build/evidence/uart-build-isolation/summary.json`, including matching image
 SHA256 values for the independent and current builds.
 Runtime stack depth, hardware timing and power remain unmeasured. This analysis
 and successful compilation do not establish target execution or SVT-001.
+
+## Peripheral-driver migration allocation review (2026-11-30)
+
+The migrated production image uses 3419/8192 Flash bytes, 0x8000-0x8d5a,
+and 6 ordinary static RAM bytes, 0x0001-0x0006. It allocates zero RAMCODE
+bytes and zero Flash RAM-load reservation bytes. Available Flash is4773 bytes;
+the stack budget remains 0x0300-0x03ff. Generated startup still loads
+X=0x03ff and then SP=X. Firmware SHA256:
+`adc8b017f286357acba5af766d873984c89d41233d16fa71e7317b07de0400b1`.
+Evidence: build/evidence/ana-003-20261130T114644Z-c241b8d7/ and
+build/evidence/builds-1124fd40-9ee1-4715-976f-82a1e2db3b0c/summary.json.
+
+Selected vendor archive members are USART, GPIO, CLK and SYSCFG. SDCC selects
+_divulong and _modulong from stm8.lib. Selection is at object granularity:
+unused functions within these four modules remain linked, but the other
+18 applicable modules, both Flash objects and initialization/load object are
+absent. The project baud helper is also in the application object library;
+its archive copy is therefore not selected in production, while standalone
+USART fixtures select that same-source archive member. No Unity/test fake
+is linked. The host build allows only this independently authored hardware-free
+source from the STM8 directory, with no ST headers or device definitions.
+
+New initialization depth includes main -> platform_uart_init -> USART_Init ->
+stm8l_baud_divisor -> SDCC division/modulo; CLK_GetClockFreq also divides.
+USART_Init has a six-byte local frame and eight incoming argument bytes;
+the baud helper has a12-byte local frame and eight incoming bytes, and pushes
+eight bytes for each arithmetic-helper call. Other setup paths include
+GPIO_Init, remap (seven-byte local frame), and interrupt-bit mask calculation.
+Polling now calls USART_GetFlagStatus from wait_usart, adding call/saved-argument
+bytes versus a direct register read. RX saves its one-byte status snapshot
+across ReceiveData8. These changes require future runtime high-water measurement;
+map fit alone does not prove worst-case stack safety. There is still no
+recursion, allocation or added ISR in the production call paths.
+
+Optional Flash consumers use RAMCODE at0x0100-0x02ff, with all ordinary DATA
+and INITIALIZED ending no later than0x0100. They must enable STM8_FLASH_RAM
+and call platform_flash_ram_init before use; the option alone is insufficient.
+The post-link packer transfers already RAM-relocated code into a512-byte Flash
+reservation, rejects missing/overlapping/out-of-bounds load/run data and leaves
+the final programmable HEX Flash-only. The normal UART image selects none of it.
+The dedicated IT-012 fixture uses317 RAM-code bytes plus68 static bytes and
+582 Flash bytes, preserving the full stack reservation. All five RAM APIs,
+buffer, copy, caller returns, interrupt preconditions and recovery/error paths
+are analyzed in the active change's ram-execution.md. Its two real linked
+negative cases reject unavailable Flash dependencies and stack overlap.
+Never flash the link-only fixtures. Physical Flash behavior and stack high-water
+remain unmeasured; UART SVT-001 for this migrated image remains NOT RUN.
+
+Update2026-11-30: the same migrated image now has an authorized real SVT-001
+PASS in build/evidence/svt-001-20261130-migrated-a7e4132c/. Flash log, electrical
+confirmation and reset preflight are retained alongside it. This closes UART
+smoke validation only; the unmeasured RAM/stack/power limits above still apply.

@@ -84,11 +84,25 @@ static void test_SWR011_transmit_failure_propagates(void)
     TEST_ASSERT_EQUAL_UINT(1, transmissions);
 }
 
+static void test_SWR016_errored_line_feed_does_not_end_discard(void)
+{
+    TEST_ASSERT_TRUE(deliver("RUN:SVT-001"));
+    TEST_ASSERT_TRUE(validation_service_poll(&state));
+    pending = UART_ERROR;
+    incoming = '\n';
+    TEST_ASSERT_TRUE(validation_service_poll(&state));
+    TEST_ASSERT_TRUE(deliver("RUN:SVT-001\n"));
+    TEST_ASSERT_EQUAL_UINT(0, transmissions);
+    TEST_ASSERT_TRUE(deliver("RUN:SVT-001\n"));
+    TEST_ASSERT_EQUAL_UINT(1, transmissions);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_SWR011_idle_and_fresh_request);
     RUN_TEST(test_SWR011_receive_error_discards_line);
     RUN_TEST(test_SWR011_transmit_failure_propagates);
+    RUN_TEST(test_SWR016_errored_line_feed_does_not_end_discard);
     return UNITY_END();
 }

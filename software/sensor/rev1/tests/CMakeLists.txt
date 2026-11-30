@@ -31,3 +31,10 @@ add_host_python_test(IT-003-discovery integration integration/test_discovery.py 
 add_host_c_test(validation_tests unit/test_validation.c UT-004 unit support/fake_output.c)
 add_host_c_test(validation_service_tests integration/test_validation_service.c IT-010 integration
 	support/fake_output.c ../src/app/validation_service.c)
+add_executable(stm8l_baud_tests unit/test_stm8l_baud.c
+	../src/platform/stm8/stm8l_baud.c)
+target_include_directories(stm8l_baud_tests PRIVATE ../src/platform/stm8)
+target_link_libraries(stm8l_baud_tests PRIVATE unity)
+target_compile_options(stm8l_baud_tests PRIVATE -Wall -Wextra -Werror -pedantic)
+add_test(NAME UT-005 COMMAND stm8l_baud_tests)
+set_tests_properties(UT-005 PROPERTIES LABELS unit TIMEOUT 10)

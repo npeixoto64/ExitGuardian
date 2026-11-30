@@ -1,0 +1,81 @@
+--- a/src/stm8l15x_usart.c
++++ b/src/stm8l15x_usart.c
+@@ -72,6 +72,7 @@
+ 
+ /* Includes ------------------------------------------------------------------*/
+ #include "stm8l15x_usart.h"
++#include "stm8l_baud.h"
+ 
+ /** @addtogroup STM8L15x_StdPeriph_Driver
+   * @{
+@@ -193,7 +194,12 @@
+                 USART_WordLength, USART_StopBits_TypeDef USART_StopBits,
+                 USART_Parity_TypeDef USART_Parity,  USART_Mode_TypeDef USART_Mode)
+ {
+-  uint32_t BaudRate_Mantissa = 0;
++  uint16_t BaudRate_Mantissa = stm8l_baud_divisor(CLK_GetClockFreq(), BaudRate);
++
++  if (BaudRate_Mantissa == 0)
++  {
++    return;
++  }
+ 
+   /* Check the parameters */
+   assert_param(IS_USART_BAUDRATE(BaudRate));
+@@ -217,18 +223,9 @@
+   /* Set the STOP bits number according to USART_StopBits value */
+   USARTx->CR3 |= (uint8_t)USART_StopBits;
+ 
+-  /* Clear the LSB mantissa of USARTDIV */
+-  USARTx->BRR1 &= (uint8_t)(~USART_BRR1_DIVM);
+-  /* Clear the MSB mantissa of USARTDIV */
+-  USARTx->BRR2 &= (uint8_t)(~USART_BRR2_DIVM);
+-  /* Clear the Fraction bits of USARTDIV */
+-  USARTx->BRR2 &= (uint8_t)(~USART_BRR2_DIVF);
+-
+-  BaudRate_Mantissa  = (uint32_t)(CLK_GetClockFreq() / BaudRate );
+   /* Set the fraction of USARTDIV */
+-  USARTx->BRR2 = (uint8_t)((BaudRate_Mantissa >> (uint8_t)8) & (uint8_t)0xF0);
+-  /* Set the MSB mantissa of USARTDIV */
+-  USARTx->BRR2 |= (uint8_t)(BaudRate_Mantissa & (uint8_t)0x0F);
++  USARTx->BRR2 = (uint8_t)(((BaudRate_Mantissa >> 8) & 0xF0) |
++                         (BaudRate_Mantissa & 0x0F));
+   /* Set the LSB mantissa of USARTDIV */
+   USARTx->BRR1 = (uint8_t)(BaudRate_Mantissa >> (uint8_t)4);
+ 
+@@ -557,7 +554,7 @@
+   */
+ 
+ /**
+-  * @brief  Enables or disables the USART’s Half Duplex communication.
++  * @brief  Enables or disables the USARTï¿½s Half Duplex communication.
+   * @param  USARTx: where x can be 1 to select the specified USART peripheral.
+   * @param  NewState new state of the USART Communication.
+     *         This parameter can be: ENABLE or DISABLE.
+@@ -740,7 +737,7 @@
+   */
+ 	
+ /**
+-  * @brief  Configures the USART’s IrDA interface.
++  * @brief  Configures the USARTï¿½s IrDA interface.
+   * @param  USARTx: where x can be 1 to select the specified USART peripheral.
+   * @param  USART_IrDAMode specifies the IrDA mode.
+   *           This parameter can be one of the following values:
+@@ -763,7 +760,7 @@
+ }
+ 
+ /**
+-  * @brief  Enables or disables the USART’s IrDA interface.
++  * @brief  Enables or disables the USARTï¿½s IrDA interface.
+   * @param  USARTx: where x can be 1 to select the specified USART peripheral.
+   * @param  NewState new state of the IrDA mode.
+     *         This parameter can be: ENABLE or DISABLE.
+@@ -1160,7 +1157,7 @@
+ }
+ 
+ /**
+-  * @brief  Clears the USARTx’s interrupt pending bits.
++  * @brief  Clears the USARTxï¿½s interrupt pending bits.
+   * @param  USARTx: where x can be 1 to select the specified USART peripheral.
+   * @param  USART_IT: specifies the interrupt pending bit to clear.
+   *         This parameter can be one of the following values:

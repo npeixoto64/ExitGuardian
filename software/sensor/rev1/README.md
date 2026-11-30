@@ -90,3 +90,34 @@ It needs both compilers but never accesses hardware; it is separate from the
 native CTest suite. Logs, images and a structured summary go under a unique
 `build/evidence/builds-*` directory. See `tests/verification.md` for executed
 checks and outstanding target/fresh-container evidence.
+
+## Private peripheral drivers
+
+The firmware builds all22 STM8L051F3P6-applicable ST modules into an SDCC
+archive and links referenced members only. STSW-STM8016 V1.6.2 / driver V1.6.1
+remains private under its bundled license; preserve notices and review permissions
+before sharing. See [vendor provenance](third_party/stm8l/README.md) and the
+[device inventory](openspec/changes/integrate-stm8l-peripheral-drivers/device-inventory.md).
+
+```sh
+python3 tools/stm8l_vendor.py verify
+cmake --build --preset firmware --target check_stm8l_drivers check_stm8l_ram
+python3 tools/check_stm8l_uart.py
+```
+
+These checks retain unique evidence directories and never flash their link-only
+images. Native UT-005 compiles the same independently authored baud helper used
+by USART_Init, without ST headers or MMIO. The UART adapter uses vendor APIs,
+divisor139, bounded polls and a single receive-status snapshot.
+
+Optional RAM-dependent Flash consumers require `-DSTM8_FLASH_RAM=ON`, an explicit
+platform_flash_ram_init call before use, RAM-safe callers/buffers and interrupts
+masked until Flash is accessible again. The post-link packer creates the Flash
+load image from code linked at its RAM execution address. The option alone is
+not initialization. Read the full [RAM preconditions and analysis](openspec/changes/integrate-stm8l-peripheral-drivers/ram-execution.md)
+before using these APIs. Production UART allocates no RAM-code/load image.
+
+The migrated image passed real SVT-001 on2026-11-30. It uses3419 Flash bytes
+and6 static RAM bytes; see [verification evidence](tests/verification.md).
+This smoke result does not establish physical operation of every peripheral or
+RAM Flash routines, measured stack high-water, oscillator tolerance or power.

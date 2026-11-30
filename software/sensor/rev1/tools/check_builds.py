@@ -54,7 +54,8 @@ def main():
         summary["sentinel_invocations"] = 0
         for order in (("firmware", "host", "firmware"), ("host", "firmware", "host")):
             for preset in order:
-                command("cmake", "--preset", preset, "-B", str(output / preset))
+                command("cmake", "--preset", preset, "-B", str(output / preset),
+                    "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON")
                 command("cmake", "--build", str(output / preset))
         for preset, compiler in (("host", "gcc"), ("firmware", "sdcc")):
             cache = (output / preset / "CMakeCache.txt").read_text()
@@ -66,8 +67,22 @@ def main():
                 raise ValueError(f"Wrong compiler: {selection}")
             summary[preset + "_compiler"] = selection
         host_build = (output / "host/build.ninja").read_text()
-        if "src/platform/stm8/" in host_build or "src/main.c" in host_build:
-            raise ValueError("Host build includes device composition")
+        host_commands = json.loads((output / "host/compile_commands.json").read_text())
+        host_sources = {str(Path(entry["file"]).resolve().relative_to(ROOT))
+                        for entry in host_commands}
+        for source in host_sources:
+            if (source.startswith("third_party/stm8l/") or source == "src/main.c"
+                    or (source.startswith("src/platform/stm8/")
+                        and source != "src/platform/stm8/stm8l_baud.c")):
+                raise ValueError("Host build includes device composition: " + source)
+        for entry in host_commands:
+            if "STM8L05X_LD_VL" in entry["command"] or "third_party/stm8l" in entry["command"]:
+                raise ValueError("Host compile includes ST device definitions or headers")
+        if "build check_stm8l_" in host_build or "stm8l_archive_probe" in host_build:
+            raise ValueError("Target-only fixtures appear in the host build")
+        summary["host_sources"] = sorted(host_sources)
+        summary["host_device_sources"] = 0
+        summary["host_target_fixture_dependencies"] = 0
         image = output / "firmware/firmware.ihx"
         summary["flash_bytes"] = len(read_image(image))
         summary["static_ram_bytes"] = check_map(output / "firmware/firmware.map")

@@ -1,0 +1,33 @@
+--- a/src/stm8l15x_i2c.c
++++ b/src/stm8l15x_i2c.c
+@@ -271,7 +271,7 @@
+ 
+   /* Write CCR with new calculated value */
+   I2Cx->CCRL = (uint8_t)result;
+-  I2Cx->CCRH = (uint8_t)((uint8_t)((uint8_t)((uint8_t)result >> 8) & I2C_CCRH_CCR) | tmpccrh);
++  I2Cx->CCRH = (uint8_t)(((result >> 8) & I2C_CCRH_CCR) | tmpccrh);
+ 
+   /* Enable I2C and  Configure its mode*/
+   I2Cx->CR1 |= (uint8_t)(I2C_CR1_PE | I2C_Mode);
+@@ -1144,8 +1144,8 @@
+   *            @arg I2C_FLAG_STOPF: Stop detection flag (Slave mode)
+   *            @arg I2C_FLAG_ADD10: 10-bit header sent flag (Master mode)
+   *            @arg I2C_FLAG_BTF: Byte transfer finished flag
+-  *            @arg I2C_FLAG_ADDR: Address sent flag (Master mode) “ADSL”
+-  *   Address matched flag (Slave mode)”ENDAD”
++  *            @arg I2C_FLAG_ADDR: Address sent flag (Master mode) ï¿½ADSLï¿½
++  *   Address matched flag (Slave mode)ï¿½ENDADï¿½
+   *            @arg I2C_FLAG_SB: Start bit flag (Master mode)
+   * @retval The new state of I2C_FLAG (SET or RESET).
+   */
+@@ -1256,8 +1256,8 @@
+   *            @arg I2C_IT_STOPF: Stop detection flag (Slave mode)
+   *            @arg I2C_IT_ADD10: 10-bit header sent flag (Master mode)
+   *            @arg I2C_IT_BTF: Byte transfer finished flag
+-  *            @arg I2C_IT_ADDR: Address sent flag (Master mode) “ADSL”
+-  *                              Address matched flag (Slave mode)“ENDAD”
++  *            @arg I2C_IT_ADDR: Address sent flag (Master mode) ï¿½ADSLï¿½
++  *                              Address matched flag (Slave mode)ï¿½ENDADï¿½
+   *            @arg I2C_IT_SB: Start bit flag (Master mode)
+   * @retval The new state of I2C_IT
+   */

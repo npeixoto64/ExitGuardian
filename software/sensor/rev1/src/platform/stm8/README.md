@@ -44,3 +44,24 @@ subsequent LF, including when the damaged byte might itself have been LF.
 There are no interrupts, DMA, ring buffers, allocation or background logs.
 
 See `cmake/target-memory.md` for current allocation and unmeasured stack limits.
+
+## Vendor integration
+
+uart.c uses ST clock/GPIO/remap/USART APIs. The only direct typed register reads
+are the LSE-enable precheck and atomic receive SR snapshot. USART_DeInit drains
+stale initialization SR/DR; explicit APIs clear CR5 modes that DeInit omits.
+stm8l15x_conf.h selects the22 applicable module headers and explicitly disables
+vendor assertions. All vendor declarations/device definitions stay target-only.
+
+stm8l_baud.c is independently authored arithmetic with standard integer types,
+the sole hardware-free exception in this directory for native compilation.
+See baud.md for valid ranges, upward ties and UT-005. It is compiled in the
+application object library and in the driver archive for standalone consumers;
+archive selection prevents duplicate definitions in production.
+
+flash_ram.c reserves512 Flash load bytes only when selected and copies exactly
+l_RAMCODE bytes to s_RAMCODE. RAM consumers must opt into STM8_FLASH_RAM,
+initialize before calling, use a RAM buffer/caller and keep interrupts masked
+until completion/recovery permits a Flash return. Do not invoke Flash APIs from
+the UART application or program the link-only fixtures. Full preconditions and
+static analysis: openspec/changes/integrate-stm8l-peripheral-drivers/ram-execution.md.
