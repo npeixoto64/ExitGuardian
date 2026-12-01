@@ -68,11 +68,37 @@ static void test_SWR015_wide_reference(void)
     }
 }
 
+static void test_SWR015_odd_baud_boundaries(void)
+{
+    static const uint32_t rates[] = {1, 3, 9, 65537, UINT32_MAX};
+    static const uint32_t divisors[] = {0, 1, 15, 16, 65534, 65535, 65536};
+    uint32_t rate_index;
+    uint32_t divisor_index;
+    for (rate_index = 0; rate_index < sizeof(rates) / sizeof(rates[0]); ++rate_index) {
+        uint32_t baud = rates[rate_index];
+        for (divisor_index = 0; divisor_index < sizeof(divisors) / sizeof(divisors[0]);
+             ++divisor_index) {
+            uint64_t lower = (uint64_t)divisors[divisor_index] * baud + baud / 2;
+            if (lower <= UINT32_MAX) {
+                uint32_t clock_hz = (uint32_t)lower;
+                TEST_ASSERT_EQUAL_UINT16(reference(clock_hz, baud),
+                                         stm8l_baud_divisor(clock_hz, baud));
+            }
+            if (lower < UINT32_MAX) {
+                uint32_t clock_hz = (uint32_t)(lower + 1);
+                TEST_ASSERT_EQUAL_UINT16(reference(clock_hz, baud),
+                                         stm8l_baud_divisor(clock_hz, baud));
+            }
+        }
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_SWR015_fixed_vectors);
     RUN_TEST(test_SWR015_half_steps_and_boundaries);
     RUN_TEST(test_SWR015_wide_reference);
+    RUN_TEST(test_SWR015_odd_baud_boundaries);
     return UNITY_END();
 }

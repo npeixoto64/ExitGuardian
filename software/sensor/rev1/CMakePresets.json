@@ -12,7 +12,17 @@
             "binaryDir": "${sourceDir}/build/firmware",
             "toolchainFile": "${sourceDir}/cmake/toolchain-stm8-sdcc.cmake",
             "cacheVariables": {
-                "BUILD_FIRMWARE": "ON"
+                "BUILD_FIRMWARE": "ON",
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+            }
+        },
+        {
+            "name": "firmware-debug",
+            "inherits": "firmware",
+            "binaryDir": "${sourceDir}/build/firmware-debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
             }
         },
         {
@@ -29,6 +39,10 @@
         {
             "name": "firmware",
             "configurePreset": "firmware"
+        },
+        {
+            "name": "firmware-debug",
+            "configurePreset": "firmware-debug"
         },
         {
             "name": "host",

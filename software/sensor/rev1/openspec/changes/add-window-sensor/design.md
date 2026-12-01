@@ -34,6 +34,18 @@ Paths below describe proposed implementation ownership, not files created here.
 Keep driver archive/provenance checks intact. No vendor edits or build-system
 restructuring are preauthorized to solve a later size failure.
 
+Resource-review decision, 2026-12-01: the owner subsequently authorized "Link
+what you need only." For the required ADC, CLK, EXTI, GPIO, ITC, SPI, SYSCFG,
+TIM4 and USART modules, assemble SDCC-generated functions into individual
+archive members, with shared constants separately selectable. Preserve vendor
+sources, all applicable public APIs, identical profile compiler settings and
+the original boundaries of special RAM routines and other modules. Reject
+unsupported assembly layouts instead of silently omitting content. Retain
+IT-011 completeness/provenance and selective-link regression checks, IT-012
+RAM checks and both-profile resource gates. This approval is limited to archive
+granularity; it does not authorize driver rewrites or behavior removal.
+Executed evidence and probe-size limitations are recorded in tests/verification.md.
+
 ## Diagrams
 
 | Diagram source | Purpose | SWR IDs |
@@ -62,10 +74,16 @@ existing platform pattern; do not introduce a general service framework.
   Stream bytes through a bitwise CRC to avoid a 1 KiB table. Store the resulting
   four-byte ID in RAM; no write/unlock operations for EEPROM, Flash or option bytes.
   Address provenance is the owner's 2026-11-30 clarification, not independent
-  manufacturer verification. Capture target bytes and compare with a host CRC.
+  manufacturer verification; on 2026-12-01 the owner stated the range was tested
+  on the MCU and asked that it be trusted. No capture is retained here, so SVT-004
+  still records target bytes and compares them with a host CRC. Capture target bytes and compare with a host CRC.
 - Battery adapter exposes start/poll/result and an explicit error. The portable
   encoder takes integer millivolts: clamp at 1800/3300, otherwise compute
   (millivolts - 1800 + 50) / 100 with sufficiently wide unsigned intermediates.
+  Debug selects a hardware-free adapter returning synthetic code 1671, which
+  converts to 2999 mV and quantizes to the fixed 3.0 V packet level 12. It
+  completes immediately, retains start/cancel ownership, and never enables ADC,
+  its clock or the reference buffer. This is not a measured supply voltage.
 - SPI adapter controls CSn separately from transfer; exposes bounded ready and
   transfer operations. CC1101 SO-ready checks occur before clocking commands.
 - Foreground owns radio state and all SPI transactions. ISRs never invoke
@@ -75,7 +93,8 @@ existing platform pattern; do not introduce a general service framework.
 
 The following values derive from the agreed settings and CC1101 SWRS061I.
 They are a core configuration, not a claim that all ancillary RF settings are
-validated. ANA-005 reviews the full table and board matching before hardware use.
+validated. The owner approved this register table on 2026-12-01; approval is not
+measured RF evidence. ANA-005 still reviews board matching before hardware use.
 
 | Register / field | Value | Meaning |
 |---|---|---|
@@ -118,10 +137,14 @@ justify receive logic in this transmit-only sensor; note them for test receivers
 ### Build profiles and UART
 
 Exactly two builds exist: Release (production) and Debug (validation). These
-names select UART availability, not different compiler configurations. Share
+names select UART availability and battery adapter, not compiler configurations. Share
 toolchain, optimization, debug-symbol settings and other compiler/linker policy;
-do not use CMake Release/Debug defaults that introduce different flags. Only the
-UART feature selection and its dependent source linkage differ functionally.
+do not use CMake Release/Debug defaults that introduce different flags. The
+owner's 2026-12-01 request additionally selects fixed battery reporting in Debug;
+Release retains the ADC adapter. UART dependencies, this adapter selection and
+the Debug omission of the sleep adapter and sleep branch (Debug polls UART RX and
+never sleeps; owner-approved 2026-12-01 to fit the 8 KiB Flash) are the only
+functional profile differences.
 Sensor logic, radio settings, timing and recovery policy remain identical.
 All production/validation references, including diagrams, denote these builds.
 
@@ -142,8 +165,8 @@ change SWR-016 while adding sensor radio-failure recovery.
 
 LOG:TX:<10 uppercase hex digits>:EVENT=<cause> plus LF is a proposed formatting
 choice captured in SWR-031. Emit once per actual attempted radio packet, after
-sampling and encoding. A failed ADC has no valid packet and gets an error log,
-not a fabricated TX log. LOG lines never imply gateway acknowledgement and
+encoding. Debug logs contain the same fixed battery code as its radio packet;
+they do not validate ADC accuracy or faults. LOG lines never imply gateway acknowledgement and
 cannot satisfy the TEST protocol. Drain UART before stopping its clock.
 
 ## Hardware dependencies
@@ -163,6 +186,8 @@ cannot satisfy the TEST protocol. Drain UART before stopping its clock.
 | USART1 PC5/PC6 | Validation-only 115200 8-N-1 | Existing UART fake and real validation transcript |
 | Factory ID | Owner-specified 0x4865..0x4870 | Guarded 12-byte fixture and target readback |
 
+The ADC and fresh-sampling descriptions and diagrams apply to Release. Debug
+preserves event/packet ordering but substitutes the fixed source described above.
 ADC uses the internal reference as a measured channel with VDD as ADC reference.
 Configure 12-bit conversion and use nominal VREFINT of 1.224 V (DS9178,
 Table 42): VDD = (1.224 V x 4095) / ADCVREFINT, equivalently
@@ -170,15 +195,19 @@ VDD_mV = (1224 x 4095) / ADCVREFINT. Obtain
 the selected channel/routing and reference startup/sample times from RM0031.
 Evaluate the multiplication and division with 32-bit intermediates; reject zero
 and codes outside 1..4095, and disable ADC/reference buffer when done. Do not invent a
-factory calibration address. Characterize absolute error before approving a
-physical accuracy criterion; 4-bit quantization alone cannot establish accuracy.
+factory calibration address. Verify ADC-derived supply voltage against the
+owner-approved maximum absolute error of 0.05 V before packet quantization;
+4-bit quantization alone cannot establish accuracy.
 
 The reed RC charging time constant is 2.2 ms, not a substitute for software
 debounce. Its closed-contact pull-up current is VDD / 2.2 Mohm (about 1.36 uA
 at 3 V); account for that and GPIO leakage in power measurements. Do not enable
-PA2's internal pull-up. PC5/PC6 production idle bias should be selected during
-board review to avoid floating input current or externally driven contention;
-production never enables their UART function.
+PA2's internal pull-up. On 2026-12-01 the owner confirmed PC5/PC6 are unconnected
+in production. Configure those two pins as low-speed push-pull outputs driven
+low, with USART1 clock disabled, to avoid floating inputs without adding input
+pull-ups. This production configuration assumes no attached UART adapter or
+external driver. Debug leaves them to the existing UART adapter. Production
+never enables their UART function; overall board/target verification is pending.
 
 ## Timing and concurrency
 
@@ -206,6 +235,16 @@ production never enables their UART function.
   status; continued hold and release produce no further command. After pair,
   a third press during busy is ignored; a fresh idle-time press starts a new
   gesture, respecting release-before-rearm. No triple-press recognizer is needed.
+- Owner-approved arbitration (2026-12-01): process both inputs from the same
+  idle snapshot and update the accepted reed state before selecting an event.
+  If a recognized button command and reed transition are eligible in that
+  processing cycle, select the button command with the newly accepted reed
+  state. Send no separate reed-status packet and retain no pending replay.
+  A raw button edge or unfinished gesture does not take this priority.
+  Once an event begins battery sampling, the busy discard rule applies;
+  button activity cannot preempt it or mutate its packet. UT-008 and IT-013
+  cover simultaneous commands/transitions and non-preemption; no execution
+  evidence is claimed by this decision.
 - Message sequence: select one recognized event and enter busy; sample battery
   with radio asleep and LED off;
   encode packet; start 200 ms LED and radio wake/TX. Maintain independent
@@ -277,15 +316,16 @@ the remaining 100 ms total shutdown budget. The owner approved these definitions
 | Shutdown, 100 ms | Detect failure | Shutdown cleanup finishes |
 
 SPI timing covers the whole transfer, not each byte; polling does not renew
-any deadline. Timer definitions are resolved; R3 now covers only physical
-timing/ADC/RF tolerances. A missing GDO
+any deadline. Timer definitions and physical timing/ADC/carrier-frequency/
+output-power tolerances are approved (R3 resolved). A missing GDO
 must not keep the LED on or CPU active indefinitely. A stuck-ready poll must
 not mask input interrupts or postpone LED deadlines for its entire timeout.
 
 On radio failure, record local failure, perform bounded reset/shutdown, release
 CSn, and preserve the ability to respond to later events. A dead radio cannot
 be guaranteed asleep by firmware; distinguish attempted shutdown from measured
-sleep. On ADC error, suppress malformed packets and log the cause in validation.
+sleep. On Release ADC error, suppress malformed packets. Debug has no physical
+ADC errors; exercise these paths with host fakes or separately identified fixtures.
 No automatic retransmission is permitted, including after an uncertain TX
 outcome. A failed event is discarded, not replayed after reset or after the
 fault disappears. Reinitialization needed for a later, newly accepted event
@@ -316,16 +356,37 @@ baselines the reed and requires release of a held button before a fresh press.
 UT-007/008, IT-013 and SVT-002/003 cover SWR-022/028/029. These cases are planned,
 not executed.
 
-The following material edge cases were not decided in the conversation. These
-are explicitly unresolved, not accepted defaults. Planning artifacts can be
-reviewed now; implementation of affected behavior must wait for these decisions.
+On 2026-12-01 the owner reviewed and approved the board pin safety, production
+PC5/PC6 idle bias (driven low, unconnected), the owner-provided UID range, the
+full radio table, the evidence boundaries, and this design and test plan. This is
+an approval of the plan, not target verification. Residual risks carried to the
+final review: PB7/PB1 may float while the CC1101 sleeps (unmeasured), no STM8L
+errata sheet was available, and Debug Flash headroom is small.
 
-| Gate | Decision needed | Recommendation for review | Affected checks |
-|---|---|---|---|
-| R3 | Physical timing/ADC/RF tolerances | Retain approved timeout values and start/end definitions, plus no retransmission; approve physical limits before hardware acceptance tests | SWR-025/026/028/032, ANA-004/005, SVT-004/005/007 |
+On 2026-12-01 the owner approved these maximum absolute physical errors:
 
-Reflect approved R3 decisions in the deltas and test plan before dependent
-implementation or acceptance tests.
+- ADC-derived supply voltage: +/-0.05 V against the reference measurement,
+  before conversion to the packet's 0.1 V steps.
+- Timing: +/-1 ms relative to the specified nominal interval or deadline.
+  Software deadlines and exact virtual-clock boundaries remain unchanged.
+- RF carrier frequency: +/-0.5 MHz around 868.5 MHz, inclusive
+  868.0..869.0 MHz. This does not change the radio register configuration.
+- RF output power: +/-0.5 dB around the 0 dBm target (-0.5..+0.5 dBm),
+  approved 2026-12-01. The owner gave no supply, temperature or measurement
+  point; record them with each result. Frequency acceptance does not establish it.
+
+These are acceptance limits, not measured results. Record measurement
+uncertainty with physical evidence; it does not enlarge the accepted limits.
+The CC1101 datasheet's typical 868 MHz figures for PATABLE 0x50 span -1..+2 dBm
+over supply and temperature (1 dBm at 3.0 V, 25 C), so a conforming unit may
+fail this limit; that outcome is a result, not a reason to widen it.
+
+| Gate | Decision | Affected checks |
+|---|---|---|
+| R3 | Resolved 2026-12-01: ADC +/-0.05 V, timing +/-1 ms, carrier +/-0.5 MHz, output power +/-0.5 dB around 0 dBm | SWR-026, ANA-005, SVT-004 |
+
+The approved limits are reflected in the deltas and test plan. No physical
+verification or overall design approval is claimed by recording these decisions.
 
 ## Alternatives considered
 

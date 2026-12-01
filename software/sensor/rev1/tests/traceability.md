@@ -1,5 +1,315 @@
 # Requirement and verification traceability
 
+## Completion review: 2026-12-01
+
+Tasks 7.1..7.3: final host (34/34), build, profile, resource, driver, RAM, UART-codegen and
+static-stack checks pass freshly; README and verification updated. SVT-002..007, 6.3..6.6
+are NOT RUN/BLOCKED (no stimulus, receiver or instruments; production not flashed). SWR-018..032
+have host/build evidence only, except SWR-009/011/014 smoke covered by SVT-001 on the Debug
+image. SWR-010 and IT-009 remain retired. Not archivable until the hardware gates run.
+Progress 28/32.
+
+## Hardware smoke update: 2026-12-01
+
+Task 6.2 / SWR-008, SWR-009, SWR-011, SWR-014, SWR-030: Debug image (sha256
+4b571eb0d7ac...) flashed on owner authorization and read-back verified; SVT-001 PASS on
+run 2 (build/evidence/svt-001-20261201-debug-4b571eb0-run2); run 1 FAIL kept (target not
+reset). Production image not flashed. SVT-002..007 NOT RUN. Progress 25/32.
+
+## Observation harness update: 2026-12-01
+
+Task 6.1 / SWR-006..009/030/031 complete on host: profile-aware stimulus/observation
+evidence support for SVT-002..007 (tests/validation/observe.py, cases.json) with parser,
+deadline, prerequisite and evidence-failure tests (IT-005..008-observation, UT-002-log,
+IT-015-observation); no invented PASS replies and no production UART. 34 host entries
+pass. SVT-002..007 remain NOT RUN. Progress 24/32.
+
+## Final build regression update: 2026-12-01
+
+Task 5.5 / SWR-002/003/012/013/017/030 complete on host/build: both-order builds, profile
+policy, final maps and vectors, driver provenance (IT-011), RAM link-only (IT-012) and the
+UART analysis (ANA-003, Debug build) pass freshly. ANA-004 stack: static estimate 184/256
+bytes (Release) and 183/256 (Debug), tools/check_stack.py; measured high-water (task 6.6)
+NOT RUN. Progress 23/32.
+
+## Registration update: 2026-12-01
+
+Task 5.4 / SWR-004..007 complete: discovery now enforces labels, timeouts, planned IDs
+and source registration (IT-003). Fresh results: unit 15/15 and integration 13/13 pass;
+controlled failures and an absent label return nonzero. Progress 22/32.
+
+## Event composition update: 2026-12-01
+
+Task 5.3 / SWR-020..022/024..029/031/032 complete on host: IT-013-events adds the
+end-to-end mixed-gesture, busy discard/re-arm, ADC/radio/TX failure, no-ACK,
+immutable-diagnostic and per-phase sleep-race cases over the real composed step. 28
+host entries pass. Physical SVT-003/004/006/007 remain NOT RUN. Progress 21/32.
+
+## Diagnostics complete: 2026-12-01
+
+SWR-031 / task 5.1 complete as a host/build slice: the Debug image emits one LOG per
+started packet (UT-013, IT-016 pass; SWR-011/014/015/016 smoke behavior retained via
+UT-004/005, IT-010). Owner-approved SWR-030 delta: Debug omits sleep code. IT-015
+and the resource gate pass (Release 7219, Debug 8180, 12 bytes free). No target
+evidence; SVT-001 and SVT-004 NOT RUN. Progress 20/32.
+
+## Diagnostics update (partial): 2026-12-01
+
+SWR-031 / task 5.1 open. UT-013 and IT-016 pass on host (27 entries) for the
+formatter and its coexistence with the SWR-011/016 smoke service. The Debug image
+does not yet emit it: integration needs 197 more Flash bytes than are free, so it
+is not linked and SWR-031 has no target evidence. Resource gate PASS on the
+unchanged images (Release 7219, Debug 8062). Progress 19/32.
+
+## Image identity update: 2026-12-01
+
+Task 5.2 / SWR-003/008/009/030 complete as a host/tooling slice. Runner preflight
+identifies the image profile and returns NOT RUN before serial traffic for Release or
+unidentifiable images (IT-007); summaries carry checksum and profile (IT-008);
+IT-015/IT-002 profile and isolation checks pass; INS-009 editor-task review shows no
+flash dependency. Physical flashing and every SVT remain NOT RUN. Progress 19/32.
+
+## Design review approval: 2026-12-01
+
+Task 1.4 closed (18/32): owner approved pin safety, PC5/PC6 bias, UID range, radio
+table, evidence boundaries and the design/test plan for SWR-018/019/023/026/030
+(INS-008, INS-009, ANA-005 planning). No target verification is implied.
+
+## R3 decision: 2026-12-01
+
+SWR-026: RF output power +/-0.5 dB around 0 dBm approved (SVT-004/005/007,
+ANA-005); no longer BLOCKED, still NOT RUN. SWR-023: owner states UID range tested;
+SVT-004 retains the host-CRC comparison. Radio table approved by the owner. Task
+1.3 closed (17/32); 1.4 open.
+
+## Sensor main/sleep update: 2026-12-01
+
+Task 4.5 / SWR-021/022/027..030 complete as an implementation slice. Production
+main composes board, identity, sensor and radio with Wait/Halt through
+platform_sensor_sleep; the validation image keeps the UART smoke loop without
+sleep. IT-013-sleep-composition (idle Halt, timed Wait, edge at the sleep boundary
+preserved, busy activity discarded), the two earlier IT-013 composition files and
+25 host entries pass. IT-014/ANA-004 sleep and composition inspection (10
+negatives per profile), profile checks, build isolation and the resource gate
+pass: Release 7200 Flash/219 RAM, Debug 8043/221 (149 free). Wake, current,
+stack high-water and all SVTs remain NOT RUN; Debug identity changed so SVT-001
+must be re-run before any claim. Progress 14/32.
+
+## SPI/radio recovery update: 2026-12-01
+
+Task 4.4 / SWR-026/027/032 complete as an implementation slice. UT-012 (protocol,
+10/10/300/100 ms boundaries), IT-013-radio-recovery (recovery with active LED,
+stalled cleanup at exactly 100 ms, uncertain TX with no resend and no busy-input
+replay) and 24 host entries pass. IT-014 SPI adapter inspection
+(tools/check_sensor_spi.py, 8 negatives) and the two-profile resource gate pass
+(Release 6933/246, Debug 7735/246). ANA-005 errata checklist recorded in
+radio-configuration.md; STM8L errata sheet not available. Physical SPI/radio/RF
+and stack remain NOT RUN; task 4.5 main/sleep composition pending. Progress 13/32.
+
+## Fixed Debug battery update: 2026-12-01
+
+SWR-025/030: owner requested a fixed Debug value instead of voltage measurement.
+Debug selects a no-MMIO adapter, synthetic sample 1671 -> 2999 mV -> packet code
+12 (3.0 V); Release retains real ADC measurement. UT-011-debug lifecycle/value
+checks and all 23 host entries pass. IT-014 partial probe now PASS: Release
+6933 Flash/246 RAM unchanged, Debug 7735/246 (551 Flash bytes saved, 457 free).
+Release ADC inspection remains; Debug constant/no-ADC inspection and three
+negative cases pass. Profile policy and strict change validation pass. See
+verification.md for evidence and scope. No physical ADC claim from Debug;
+progress remains 12/32 with SPI/main integration pending. Nothing flashed.
+
+## Timer and probe resource update: 2026-12-01
+
+SWR-020/022/028/030/032: full-width elapsed-value reuse and a bounded LED
+threshold save 67 firmware Flash bytes per profile. Removing duplicate link
+fixture calls/storage saves another 169 Flash and 42 RAM bytes per profile,
+reported separately from production savings; all required symbols remain.
+All 22 host entries and strict change validation pass. IT-014 partial-probe
+gate remains FAIL: Release 6933 Flash/246 RAM, Debug 8286/250, 94 bytes over
+budget. Evidence and limits are in verification.md. No adapter, feature or
+profile-policy changes; task 4.4 stays open at 12/32. No hardware or flashing.
+
+## SPI resource update: 2026-12-01
+
+Task 4.4 / SWR-026/027/032 partial: real target SPI transfer/cancel draft replaces
+the inert probe linkage. It compiles; final adapter/errata/composition checks are
+pending. IT-014 resource gate FAIL: Release 7169 Flash/288 RAM, Debug 8522/292
+(330 bytes over). Existing board/event/ADC inspection is not SPI verification.
+All 22 native tests and strict change validation pass; raw results and scope are
+in verification.md. Progress remains 12/32 after ADC composition completion.
+Implementation paused at the resource gate; no hardware access or flashing.
+
+## ADC composition update: 2026-12-01
+
+Task 4.3 / SWR-025/032 complete as an implementation slice: IT-013-battery-sequence
+passes fresh sampling, LED-off/radio-asleep ordering, changed sample/packet and
+invalid/pending/late sample rejection with real portable sensor/radio modules.
+Existing UT-008/011 and ADC assembly/negative checks remain supporting evidence.
+Full IT-013, target accuracy and final main integration are not complete; no
+hardware result is inferred. Progress 12/32, target sizes unchanged at 6824/8177
+Flash bytes. See verification.md for commands and evidence boundaries.
+
+## Battery quantization resource update: 2026-12-01
+
+SWR-025/030: narrowing only the already-clamped quantization arithmetic saves
+20 Flash bytes per profile, preserving all voltage boundaries and full-width
+ADC conversion. UT-011 exhaustive checks plus high-value narrowing regressions
+pass; all 21 native entries pass. IT-014 partial-probe gate now PASS with the
+corrected ADC retained: Release 6824 Flash/278 RAM, Debug 8177/282 (15 bytes free).
+Evidence is in verification.md. This supersedes the previous five-byte overflow,
+not final firmware acceptance. Task 4.3 stays partial, progress 11/32; no flash.
+
+## ADC correctness and resource update: 2026-12-01
+
+Task 4.3 / SWR-025/032 remains partial. RM0031 review corrected ADC enable-before-
+channel selection and required DMAOFF single-conversion setup. Reference settling
+now waits five ticks within the unchanged 10 ms total budget. IT-014/ANA-004
+generated ADC inspection and six negative cases pass per profile; UT-008/011/012
+and IT-013-contracts pass (portable checks only). The required DMA-disable call
+adds 28 bytes: partial probes are Release 6844 Flash/278 RAM and Debug 8197/282.
+IT-014 resource gate is again FAIL, Debug 5 bytes over budget. Evidence is in
+verification.md. This supersedes prior passing partial-probe fit, not the pending
+composition or physical verification. Progress stays 11/32; implementation paused
+at the resource gate, with no target access or flashing.
+
+## Debug resource update: 2026-12-01
+
+SWR-015/030: overflow-safe single-division baud rounding saves 123 Debug Flash
+bytes while retaining the vendor-backed UART adapter and identical profile
+compiler policy. UT-005 passes four cases including the 64-bit oracle and new
+odd-baud boundaries; all 21 native entries and ANA-003 generated UART checks
+pass. IT-014 partial-probe resource gate now PASS for both profiles: Release
+6816 Flash/278 RAM, Debug 8169/282. Evidence and arithmetic rationale are in
+verification.md. This supersedes the earlier Flash-overflow results, not final
+sensor fit: Debug has only 23 bytes free before remaining implementation.
+Task 4.3 is still partial, progress 11/32; no target execution or flashing.
+
+## Radio optimization update: 2026-12-01
+
+Task 3.6 / SWR-026/027/032: table-driven opcode/length selection and shared
+dispatch/cleanup save 185 Flash bytes in both profiles without changing protocol,
+timers, public layout, vendor sources, probe coverage or compiler policy. UT-012
+passes 13 cases, with complete frame-length/read-dummy assertions and explicit
+PA readback failure recovery; all 21 native entries pass. Evidence is recorded
+in verification.md. IT-014 remains FAIL: ADC-inclusive partial probes now use
+Release 6816 Flash/278 RAM and Debug 8292/282, still 100 Debug Flash bytes over
+budget before remaining adapter/composition work. This supersedes earlier size
+figures, not acceptance gates. Task 4.3 remains unchecked, progress 11/32, with
+no hardware access or flashing.
+
+## ADC resource gate blocked: 2026-12-01
+
+Task 4.3 / SWR-025/032 is partial: the target ADC draft compiles but has not
+completed adapter/composition verification. Adding it to the partial probe
+produces Release 7001 Flash/278 RAM and Debug 8477/282. Debug exceeds the
+8192-byte limit by 285 bytes, before remaining SPI/sleep/diagnostic work.
+IT-014 resource gate FAIL; evidence and image hashes are in verification.md.
+Implementation is paused for resource/design review, with 4.3 unchecked and
+11/32 tasks complete. No hardware was accessed; no features or limits changed.
+
+## Event adapter update: 2026-12-01
+
+Task 4.2 / SWR-019/020/029: sensor_events.c implements EXTI1/2/3 and TIM4,
+atomic snapshots/rearm and wake-clock restoration. IT-014 generated-vector,
+ISR and critical-section checks PASS for both profiles; UT-006/007/008/012
+and IT-013-contracts PASS. Evidence and limits are in verification.md.
+OpenSpec progress is 11/32; sleep-entry composition and physical execution
+remain unverified. Partial probes are Release 6487 Flash/298 RAM and Debug
+7963/302, leaving only 229 Debug Flash bytes for remaining work.
+
+## Board adapter update: 2026-12-01
+
+Task 4.1 / SWR-018/026: src/platform/stm8/sensor_board.c implements GPIO/SPI
+setup with the owner-confirmed unconnected production PC5/PC6 driven low.
+IT-014/INS-008 setup-only inspection PASS in both profiles, including generated
+pin masks, preload order, mode-0 SPI and negative fixtures. New partial probes:
+Release 5572 Flash / 274 RAM; Debug 7048 / 278. Evidence is in verification.md.
+OpenSpec progress is 10/32. This supersedes the earlier PC5/PC6 blocker and probe
+sizes, not the outstanding interrupts, adapters, composition or physical checks.
+
+## Portable radio update: 2026-12-01
+
+Task 3.6 / SWR-026/027/032: src/app/radio.c and include/app/radio.h implement
+the CC1101 transaction protocol. UT-012 PASS for twelve configuration, event,
+deadline and recovery cases; all 21 host entries PASS. Full register/errata
+worksheet: radio-configuration.md. Exact commands and evidence: verification.md.
+The updated target-only link probe requires all three public radio symbols:
+Release 4862 Flash / 275 static RAM bytes; Debug 6713 / 279. These supersede
+earlier partial probe sizes below, not final-image or physical acceptance.
+OpenSpec progress is 9/32. Board review (including production PC5/PC6 bias),
+real target adapters, full IT-013/014, physical ANA-005/SVT and measured stack
+safety remain outstanding. No hardware was accessed and no probe was flashed.
+
+## Selective driver linkage: 2026-12-01
+
+Owner-authorized resource follow-up for SWR-002/003/012/013/017/030:
+CMakeLists.txt and tools/archive_stm8.py select individual functions from the
+required vendor modules without editing vendor sources or changing profile
+compiler settings. IT-011 retains all 22 modules/399 APIs and provenance checks,
+and now includes selective/transitive linkage and constant-selection regressions.
+IT-012 RAM routines and IT-001/002/015 build checks PASS; all 20 native tests PASS.
+Evidence and exact commands are in verification.md. Current incremental probes
+use Release 2780 and Debug 4631 Flash bytes, with unchanged 144/148 static RAM.
+This supersedes the whole-object resource pause below, not the remaining sensor
+implementation or hardware gates. No target execution, final-image fit or measured
+stack safety is claimed; task completion remains 8/32.
+
+## Window sensor lifecycle update: 2026-12-01
+
+Task 3.5 / SWR-021/022/025/028/029: src/app/sensor.c implements the portable
+lifecycle, with UT-008 PASS for nine cases including button-first arbitration
+and no separate reed replay. All 20 current host tests pass. Radio completion
+is injected; full IT-013 composition, real adapters and physical SVTs remain
+NOT RUN. The former simultaneous-input selection question is resolved.
+Current link-probe usage is Release 5903 and Debug 8111 Flash bytes; only 81
+Debug bytes remain before outstanding radio/adapter/diagnostic work. This is
+a resource-review risk, not a measured overflow or complete firmware fit.
+Commands and raw evidence are indexed in verification.md. Hardware image
+qualification and stack high-water remain outstanding.
+
+## Window sensor implementation in progress: 2026-12-01
+
+The add-window-sensor deltas are not fully implemented. Task 2.1 provides
+Release/Debug profiles with identical compiler policy and Debug-only UART
+linkage: CMakeLists.txt, CMakePresets.json, cmake/toolchain-stm8-sdcc.cmake and
+src/main.c. tools/check_profiles.py and tools/check_builds.py verify SWR-002/003
+and the build-isolation portion of SWR-030 through IT-001/002/015. IT-011
+reverified SWR-012/013 driver availability/provenance. Exact commands and new
+evidence are in verification.md. Release is an inert build scaffold, NOT a
+sensor image; no hardware use is authorized by these results. SWR-011/014
+remain present only in Debug; no new physical UART validation is claimed.
+Profile-aware preflight, sensor behavior and remaining acceptance checks are
+pending; historical PASS rows below do not establish window-sensor compliance.
+
+Task 2.2 adds include/platform/sensor.h and tests/support/fake_sensor.c for
+SWR-001/003/018/019/023/025/029. INS-001 portable-header inspection and
+IT-013-contracts host checks passed (four cases); full IT-013 sensor composition
+and IT-014 target behavior remain NOT RUN. See verification.md for commands.
+
+Task 2.3: tools/check_sensor_resources.py and the excluded
+tests/support/window_sensor_link.c fixture passed the early IT-014 link-only
+resource check for SWR-002/013/030 (Release 3733, Debug 5941 Flash bytes).
+Full IT-014 vectors/adapters and ANA-004 stack high-water remain unverified.
+
+Task 3.1 / SWR-023: src/app/identity.c and src/platform/stm8/uid.c implement
+boot-time CRC and the read-only owner-specified 12-byte range. UT-009 and its
+Python oracle PASS; INS-008/IT-014 read-extent assembly inspection PASS for this
+slice only. SVT-004 repeatability and actual factory UID provenance remain NOT RUN.
+
+Task 3.2 / SWR-024/025: src/app/packet.c and include/app/packet.h implement
+validated serialization and battery arithmetic. UT-010/011 PASS for exhaustive
+field, rounding/clamp and ADC-code cases. Physical ADC sequencing/accuracy and
+on-air packet checks remain NOT RUN.
+
+Task 3.3 / SWR-020: src/app/inputs.c implements independent stable-input
+debounce. UT-006 PASS, including unchanged sampled level with new edge
+generation and uint32 tick wrap. Physical input timing remains NOT RUN.
+
+Task 3.4 / SWR-022: button recognition in src/app/inputs.c passes UT-007
+boundary/exclusivity/rearm tests. Full busy/startup composition (UT-008/IT-013)
+and physical gestures (SVT-003) remain NOT RUN. Simultaneously eligible idle
+reed/button events need an approved selection rule before task 3.5.
+
 ## Current driver integration: 2026-11-30
 
 This section supersedes current-status statements in the historical foundation

@@ -8,9 +8,8 @@ through ST's peripheral drivers.
 
 - **Verification:** INS, IT, SVT
 - **Acceptance criteria:** Vendor-backed operations and a passing validation-image
-  SVT-001; SWR-015/016 still govern baud and bounds. Production omits this adapter.
-  Production denotes Release under SWR-030; UART support is the only
-  functional difference between the two builds.
+  SVT-001; SWR-015/016 govern baud and bounds. Release omits this adapter.
+  SWR-030 defines UART and battery-source differences.
 - **Traceability:** INS-007, IT-010, SVT-001, IT-015.
 
 #### Scenario: Inspect the migrated adapter

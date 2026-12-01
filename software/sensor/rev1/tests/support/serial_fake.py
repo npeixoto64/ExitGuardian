@@ -1,4 +1,20 @@
 from collections import deque
+import json
+from pathlib import Path
+
+
+def write_image(directory, profile="Debug", *, metadata=True, map_has_uart=None, content=None):
+    directory = Path(directory)
+    directory.mkdir(parents=True)
+    uart = profile == "Debug"
+    (directory / "firmware.ihx").write_bytes(
+        f":00000001FF {profile}\n".encode() if content is None else content)
+    if metadata:
+        (directory / "firmware-profile.json").write_text(
+            json.dumps({"profile": profile, "uart_enabled": uart}))
+    has_uart = uart if map_has_uart is None else map_has_uart
+    (directory / "firmware.map").write_text("_platform_uart_init\n" if has_uart else "_main\n")
+    return directory / "firmware.ihx"
 
 
 class Clock:

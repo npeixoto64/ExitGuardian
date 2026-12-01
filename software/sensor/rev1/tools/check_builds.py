@@ -9,6 +9,7 @@ import subprocess
 import uuid
 
 from check_firmware import check_map, read_image
+from check_profiles import check_profiles
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +33,8 @@ def main():
             raise RuntimeError(f"Command failed ({result.returncode}): {arguments}; see {log}")
         return result.stdout
 
-    summary = {"test_ids": ["IT-001", "IT-002"], "requirements": ["SWR-002", "SWR-003"],
+    summary = {"test_ids": ["IT-001", "IT-002", "IT-015"],
+               "requirements": ["SWR-002", "SWR-003", "SWR-030"],
                "mode": "host-build", "platform": platform.platform(), "commands": commands,
                "outcome": "FAIL"}
     try:
@@ -52,12 +54,14 @@ def main():
         if marker.exists():
             raise ValueError("Host workflow invoked SDCC")
         summary["sentinel_invocations"] = 0
-        for order in (("firmware", "host", "firmware"), ("host", "firmware", "host")):
+        for order in (("firmware", "host", "firmware-debug", "firmware"),
+                  ("firmware-debug", "host", "firmware", "firmware-debug")):
             for preset in order:
                 command("cmake", "--preset", preset, "-B", str(output / preset),
                     "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON")
                 command("cmake", "--build", str(output / preset))
-        for preset, compiler in (("host", "gcc"), ("firmware", "sdcc")):
+        for preset, compiler in (("host", "gcc"), ("firmware", "sdcc"),
+                     ("firmware-debug", "sdcc")):
             cache = (output / preset / "CMakeCache.txt").read_text()
             key = "CMAKE_C_COMPILER:" if preset == "host" else "STM8_SDCC:"
             selection = next((line for line in cache.splitlines() if line.startswith(key)), None)
@@ -83,6 +87,7 @@ def main():
         summary["host_sources"] = sorted(host_sources)
         summary["host_device_sources"] = 0
         summary["host_target_fixture_dependencies"] = 0
+        summary["profiles"] = check_profiles(output / "firmware", output / "firmware-debug")
         image = output / "firmware/firmware.ihx"
         summary["flash_bytes"] = len(read_image(image))
         summary["static_ram_bytes"] = check_map(output / "firmware/firmware.map")

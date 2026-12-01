@@ -62,21 +62,31 @@ level has remained stable for 20 ms.
 - **WHEN** an input repeatedly changes before 20 ms of stability
 - **THEN** no accepted transition occurs until the final level is stable for
   the complete interval, and no duplicate transition is emitted.
+- **AND** physical timing error is at most +/-1 ms; software intervals and
+  exact host-test boundaries remain unchanged.
 
 ### Requirement: SWR-021 - Report both reed transitions
 The firmware SHALL request a status transmission for each accepted change of
-reed state while event handling is idle, ignoring busy-time activity under SWR-029.
+reed state while idle, except when a button command takes priority in the same
+processing cycle; busy-time activity is ignored under SWR-029.
 
 - **Verification:** UT, IT, SVT
-- **Acceptance criteria:** Open-to-closed and closed-to-open each produce a
-  status event carrying the accepted state; unchanged levels produce none.
-  Startup establishes the initial state without treating it as a transition.
+- **Acceptance criteria:** Both directions report the accepted state as below;
+  unchanged levels and startup baselining produce no event.
 - **Traceability:** UT-008, IT-013, SVT-003, SVT-004.
 
 #### Scenario: Open and close the contact
 - **WHEN** the reed is closed and subsequently opened, each stably for 20 ms
-- **AND** each transition occurs while event handling is idle
+- **AND** each transition occurs while idle without a button command eligible
+  in the same processing cycle
 - **THEN** distinct closed and open status events are produced in that order.
+
+#### Scenario: Button command and reed transition become eligible together
+- **WHEN** a reed transition and a recognized button command become eligible
+  in the same idle processing cycle
+- **THEN** select the button command and include the newly accepted reed state
+  in its packet. Do not send, queue or replay a separate reed-status packet.
+  This applies to single, double and long button commands, not raw button edges.
 
 ### Requirement: SWR-022 - Exclusive button gesture classification
 The firmware SHALL classify debounced button gestures into status, pair or
@@ -85,6 +95,8 @@ unpair commands without also emitting the constituent single-press command.
 - **Verification:** UT, IT, SVT
 - **Acceptance criteria:** The scenarios below yield one command per recognized
   gesture and include the current accepted reed state.
+  Physical timing error is at most +/-1 ms; software thresholds and exact
+  host-test boundaries remain unchanged.
 - **Traceability:** UT-007, IT-013, SVT-003, SVT-004.
 
 #### Scenario: Single press
@@ -112,6 +124,11 @@ unpair commands without also emitting the constituent single-press command.
 - **WHEN** the accepted pressed state persists for 2000 ms
 - **THEN** one unpair command is requested; continued holding and release do
   not produce another command from that hold.
+
+#### Scenario: Button activity during an active event
+- **WHEN** button activity occurs after an event has begun battery sampling
+- **THEN** apply SWR-029 busy-time discard; button priority does not interrupt
+  the active event or mutate its packet.
 
 ### Requirement: SWR-023 - Deterministic volatile device identity
 The firmware SHALL derive its 32-bit device ID once per boot using
@@ -159,22 +176,23 @@ The firmware SHALL serialize every radio message as the agreed five-byte payload
 - **THEN** the payload is exactly 12 34 56 78 2C in transmission order.
 
 ### Requirement: SWR-025 - Pre-transmission battery measurement and quantization
-The firmware SHALL include a fresh pre-transmission battery voltage code in every message.
+Release firmware SHALL include a fresh pre-transmission battery voltage code in every
+message. Debug SHALL report the fixed 3.0 V battery code 12 without ADC measurement.
 
 - **Verification:** UT, IT, ANA, SVT
-- **Acceptance criteria:** Fresh sample, sequencing, rounding and saturation
-  follow the scenarios below; ADC failure is an error, not a fabricated reading.
+- **Acceptance criteria:** Release samples before loading, rejects ADC errors,
+  and meets +/-0.05 V accuracy before quantization; Debug uses no ADC.
 - **Traceability:** UT-011, IT-013, ANA-004, SVT-005.
 
 #### Scenario: Sample before loading the battery
-- **WHEN** a message is prepared
+- **WHEN** a Release message is prepared
 - **THEN** sample before LED activation and radio wake, with
   LED off and CC1101 asleep. Encode nearest 0.1 V step above 1.8 V, clamped to
   0..15, with exact halfway values rounded upward. Thus 1.8 V maps to 0,
   3.0 V to 12, 3.3 V to 15. This is voltage, not capacity percentage.
 
 #### Scenario: Derive VDD from the internal reference
-- **WHEN** a fresh battery measurement is converted
+- **WHEN** a fresh Release battery measurement is converted
 - **THEN** measure the nominal 1.224 V internal reference against VDD in
   12-bit ADC mode and calculate VDD = (1.224 V x 4095) / ADCVREFINT.
   Use 32-bit intermediates for the equivalent millivolt numerator 1224 x 4095;
@@ -188,9 +206,16 @@ The firmware SHALL include a fresh pre-transmission battery voltage code in ever
   the range saturate rather than wrapping.
 
 #### Scenario: Sequence a subsequent message
-- **WHEN** a new event is recognized after return to idle
+- **WHEN** a new Release event is recognized after return to idle
 - **THEN** its fresh battery sample occurs with LED off and radio asleep;
   activity during the preceding busy interval cannot schedule this message.
+
+#### Scenario: Fixed Debug battery reporting
+- **WHEN** Debug prepares a message
+- **THEN** use battery code 12 (3.0 V) without ADC/reference preparation or
+  sampling. Each event uses the same fixed value, independent of supply voltage.
+  Event/packet ordering remains shared; this synthetic value is not evidence
+  of real battery voltage, ADC accuracy, timeout handling or production loading.
 
 ### Requirement: SWR-026 - Compatible radio configuration
 The firmware SHALL configure the CC1101 for the agreed fixed-length 868.5 MHz link.
@@ -212,6 +237,11 @@ The firmware SHALL configure the CC1101 for the agreed fixed-length 868.5 MHz li
 - **WHEN** initialization completes successfully
 - **THEN** register readback matches the approved radio table and a matching
   receiver decodes the five-byte packet with valid CRC and FEC enabled.
+- **AND** measured RF carrier frequency is within +/-0.5 MHz of 868.5 MHz,
+  inclusive 868.0..869.0 MHz, without changing the configured frequency.
+- **AND** measured RF output power is within +/-0.5 dB of the 0 dBm target
+  (-0.5..+0.5 dBm), with supply, temperature and measurement point recorded.
+  Frequency acceptance does not establish output-power accuracy.
 
 ### Requirement: SWR-027 - Transmit-only transaction lifecycle
 The firmware SHALL send event packets without waiting for any gateway response
@@ -234,7 +264,9 @@ using the active-high PB0 LED.
 
 - **Verification:** UT, IT, SVT
 - **Acceptance criteria:** Independent startup/message deadlines as below;
-  physical tolerances are documented in the test plan; host boundaries are exact.
+  physical timing error is at most +/-1 ms (999..1001 ms for startup and
+  199..201 ms for message indication). Software deadlines are unchanged;
+  host boundaries are exact.
 - **Traceability:** UT-008, IT-013, SVT-002, SVT-006.
 
 #### Scenario: Indicate startup and message activity
@@ -305,13 +337,12 @@ startup or event work has completed, without losing an event at sleep entry.
   continuous active UART, SPI or input polling in production.
 
 ### Requirement: SWR-030 - Release and Debug image separation
-The build SHALL produce exactly two independently identifiable firmware profiles,
-Release (production) and Debug (validation), with identical compiler configuration
-and UART support enabled only in Debug as the sole functional difference.
+The build SHALL produce Release (production) and Debug (validation) with identical
+compiler configuration. Only Debug UART, fixed battery reporting and no sleep differ.
 
 - **Verification:** INS, IT, ANA, SVT
 - **Acceptance criteria:** Independently identified profiles obey the UART
-  exclusion below and share sensor application, encoding and event logic.
+  exclusion below and share sensor core logic.
 - **Traceability:** IT-015, INS-009, ANA-004, SVT-001, SVT-006.
 
 #### Scenario: Separate profile composition
@@ -325,7 +356,10 @@ and UART support enabled only in Debug as the sole functional difference.
 - **WHEN** Release and Debug build settings are compared
 - **THEN** toolchain, optimization, debug-symbol settings and other
   compiler/linker policy are identical. Only UART feature selection and its
-  dependent diagnostics/smoke-service source linkage differ functionally;
+  dependent diagnostics/smoke-service source linkage, plus selection of the
+  fixed Debug versus real Release battery adapter, differ functionally;
+  Debug also omits the sleep adapter and sleep branch because its UART is
+  polled and it never sleeps (owner-approved 2026-12-01 to fit Flash);
   output paths and profile metadata distinguish artifacts. Sensor logic,
   radio configuration, timing and recovery policy remain shared. Production
   means Release and validation means Debug, not two additional build variants.
@@ -397,6 +431,9 @@ radio completion and leave a recoverable low-power state after failure.
   from beginning the readiness wait during wake/reset until SO/MISO indicates
   ready. Repeated polls do not restart any deadline.
   During failure cleanup, the remaining total shutdown budget also caps this wait.
+- **AND** physical deadline timing error is at most +/-1 ms, including the
+  total shutdown budget. This does not change software timeout values,
+  their start/end definitions or exact host checks.
 
 #### Scenario: Bound total failure shutdown
 - **WHEN** a peripheral failure is detected

@@ -1,4 +1,5 @@
 from contextlib import redirect_stderr, redirect_stdout
+from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
@@ -7,7 +8,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from tests.support.serial_fake import Clock, Transport
+from tests.support.serial_fake import Clock, Transport, write_image
 from tests.validation.evidence import Evidence
 from tests.validation.runner import Config, main, run
 
@@ -18,7 +19,11 @@ class RunnerCase(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.clock = Clock()
-        self.config = Config(port="fake", baud=9600, firmware_id="simulated-image")
+        self.image = str(self.make_image("Debug"))
+        self.config = Config(port="fake", baud=9600, image=self.image)
+
+    def make_image(self, profile, name=None, **options):
+        return write_image(self.root / (name or profile.lower()), profile, **options)
 
     def invoke(self, transport, **kwargs):
         result = run(self.config, self.root / "run", transport_factory=lambda config: transport,
@@ -46,6 +51,21 @@ class CompositionTests(RunnerCase):
         self.assertTrue(transport.closed)
         self.assertGreaterEqual(sum(isinstance(call, tuple) and call[0] == "read"
                                     for call in transport.calls), 4)
+
+    def test_SWR031_event_logs_never_satisfy_or_block_a_result(self):
+        log = b"LOG:TX:123456782C:EVENT=REED_CLOSED\n"
+        transport = Transport(self.clock, [(0.01, log), (0.01, b"TEST:SVT-002:PASS\n"),
+                                          (0.01, log[:14]), (0.01, log[14:]),
+                                          (0.01, b"TEST:SVT-001:PASS:LOG\n"),
+                                          (0.01, b"TEST:SVT-001:PASS\n")])
+        result, summary = self.invoke(transport)
+        self.assertEqual((0, "PASS"), (result, summary["outcome"]))
+        silent = Transport(self.clock, [(0.5, log)] * 12)
+        self.config = Config(port="fake", baud=9600, image=self.image)
+        result = run(self.config, self.root / "logs-only", transport_factory=lambda c: silent,
+                     clock=self.clock)
+        self.assertEqual(1, result)
+        self.assertIn("Timeout", json.loads((self.root / "logs-only/summary.json").read_text())["reason"])
 
     def test_SWR006_matching_failure(self):
         result, summary = self.invoke(Transport(self.clock, [(0.01, b"TEST:SVT-001:FAIL:detail\n")]))
@@ -78,7 +98,7 @@ class TransportFailureTests(RunnerCase):
 
             output = self.root / ("noise" if payload else "silence")
             start = time.monotonic()
-            result = run(Config(port="fake", baud=9600, timeout=0.1, firmware_id="simulated"),
+            result = run(Config(port="fake", baud=9600, timeout=0.1, image=self.image),
                          output, transport_factory=lambda config: LiveTransport())
             elapsed = time.monotonic() - start
             self.assertEqual(1, result)
@@ -119,6 +139,80 @@ class PrerequisiteTests(RunnerCase):
                 result = run(self.config, self.root / type(error).__name__, transport_factory=unavailable)
                 self.assertEqual(2, result)
 
+    def attempt(self, name, config, **kwargs):
+        created = []
+
+        def factory(unused):
+            created.append(True)
+            return Transport(self.clock, [(0.01, b"TEST:SVT-001:PASS\n")])
+
+        result = run(config, self.root / name, transport_factory=factory, clock=self.clock, **kwargs)
+        summary = json.loads((self.root / name / "summary.json").read_text())
+        return result, summary, created
+
+    def test_SWR008_production_image_is_not_run_before_serial_traffic(self):
+        release = str(self.make_image("Release"))
+        with patch("tests.validation.runner.SerialTransport") as factory:
+            result = run(Config(port="fake", baud=9600, image=release), self.root / "prod-run")
+            factory.assert_not_called()
+        summary = json.loads((self.root / "prod-run/summary.json").read_text())
+        self.assertEqual(2, result)
+        self.assertEqual("NOT RUN", summary["outcome"])
+        self.assertFalse(summary["started"])
+        self.assertIn("no UART", summary["reason"])
+        self.assertEqual("Release", summary["firmware_image"]["profile"])
+        self.assertFalse(summary["firmware_image"]["uart_enabled"])
+        self.assertEqual("", (self.root / "prod-run/uart.jsonl").read_text())
+
+    def test_SWR008_unknown_or_inconsistent_identity_is_not_run(self):
+        cases = {
+            "metadata-missing": Config(port="fake", baud=9600,
+                                       image=str(self.make_image("Debug", "nometa", metadata=False))),
+            "empty-image": Config(port="fake", baud=9600,
+                                  image=str(self.make_image("Debug", "empty", content=b""))),
+            "debug-with-release-map": Config(port="fake", baud=9600, image=str(
+                self.make_image("Debug", "dbgmap", map_has_uart=False))),
+            "release-with-uart-map": Config(port="fake", baud=9600, image=str(
+                self.make_image("Release", "relmap", map_has_uart=True))),
+            "absent-image": Config(port="fake", baud=9600, image=str(self.root / "absent.ihx")),
+            "not-a-checksum": Config(port="fake", baud=9600, firmware_id="simulated-image"),
+            "unmatched-checksum": Config(port="fake", baud=9600, firmware_id="0" * 64),
+        }
+        for name, config in cases.items():
+            with self.subTest(case=name):
+                result, summary, created = self.attempt(name, config, image_directories=())
+                self.assertEqual(2, result)
+                self.assertEqual("NOT RUN", summary["outcome"])
+                self.assertFalse(summary["started"])
+                self.assertEqual([], created)
+                self.assertIsNone(summary["firmware_image"])
+
+    def test_SWR008_checksum_selects_the_built_profile(self):
+        release = self.make_image("Release", "built-release")
+        debug = self.make_image("Debug", "built-debug")
+        directories = (release.parent, debug.parent)
+        result, summary, created = self.attempt(
+            "by-release", Config(port="fake", baud=9600,
+                                 firmware_id=sha256(release.read_bytes()).hexdigest().upper()),
+            image_directories=directories)
+        self.assertEqual((2, "NOT RUN", []), (result, summary["outcome"], created))
+        result, summary, created = self.attempt(
+            "by-debug", Config(port="fake", baud=9600,
+                               firmware_id=sha256(debug.read_bytes()).hexdigest()),
+            image_directories=directories)
+        self.assertEqual((0, "PASS", [True]), (result, summary["outcome"], created))
+        self.assertEqual("Debug", summary["firmware_image"]["profile"])
+
+    def test_SWR008_no_editor_task_depends_on_flashing(self):
+        tasks = json.loads((Path(__file__).resolve().parents[2] / ".vscode/tasks.json").read_text())["tasks"]
+        flashing = {task["label"] for task in tasks if "flash.sh" in task.get("command", "")}
+        self.assertEqual({"Flash", "Flash Validation"}, flashing)
+        for task in tasks:
+            self.assertFalse(flashing & set(task.get("dependsOn", [])), task["label"])
+        validation = next(task for task in tasks if task["label"] == "Target Validation")
+        self.assertNotIn("dependsOn", validation)
+        self.assertIn("--image", validation["args"])
+
     def test_SWR008_cli_invalid_settings(self):
         with self.assertRaises(SystemExit) as result:
             main(["--baud", "invalid"])
@@ -156,7 +250,9 @@ class EvidenceTests(RunnerCase):
                       "started_at", "finished_at", "elapsed_seconds", "transcript"):
             self.assertIn(field, summary)
         self.assertEqual(["SWR-006", "SWR-009", "SWR-011"], summary["requirements"])
-        self.assertEqual("simulated-image", summary["firmware_id"])
+        self.assertEqual(sha256(Path(self.image).read_bytes()).hexdigest(), summary["firmware_id"])
+        self.assertEqual("Debug", summary["firmware_image"]["profile"])
+        self.assertTrue(summary["firmware_image"]["uart_enabled"])
         records = [json.loads(line) for line in Path(summary["transcript"]).read_text().splitlines()]
         self.assertEqual(["TX", "RX"], [record["direction"] for record in records])
         self.assertTrue(all(record["timestamp"] for record in records))

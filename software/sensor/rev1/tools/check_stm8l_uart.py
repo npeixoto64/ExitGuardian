@@ -87,7 +87,7 @@ def check(build, output, summary):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--build-dir", type=Path, default=ROOT / "build/firmware")
+    parser.add_argument("--build-dir", type=Path, default=ROOT / "build/firmware-debug")
     parser.add_argument("--output-root", type=Path, default=ROOT / "build/evidence")
     args = parser.parse_args()
     identity = "ana-003-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:8]

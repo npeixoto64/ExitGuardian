@@ -1,11 +1,118 @@
 {
     "SVT-001": {
-        "requirements": [
-            "SWR-006",
-            "SWR-009",
-            "SWR-011"
-        ],
+        "mode": "smoke",
+        "requirements": ["SWR-006", "SWR-009", "SWR-011"],
         "description": "Real-target UART smoke response from compatible test firmware",
-        "requires": "Verified flashed UART-enabled firmware image; internal HSI, PC5 TX, PC6 RX, 115200 8-N-1; accessible serial port and compatible electrical levels"
+        "requires": "Flashed Debug (validation) image identified by --image or the SHA-256 of a built Debug image (production Release has no UART and is NOT RUN); internal HSI, PC5 TX, PC6 RX, 115200 8-N-1; accessible serial port and compatible electrical levels"
+    },
+    "SVT-002": {
+        "mode": "observation",
+        "requirements": ["SWR-018", "SWR-028"],
+        "description": "Board startup and pin safety on the production image",
+        "profiles": ["Release"],
+        "uart": "absent",
+        "capture_seconds": 5,
+        "checks": [
+            {"id": "startup_led_ms", "kind": "range", "min": 999, "max": 1001, "unit": "ms", "equipment": ["logic analyzer"], "note": "PB0 startup pulse"},
+            {"id": "csn_inactive_before_spi", "kind": "flag", "expected": true, "equipment": ["logic analyzer"]},
+            {"id": "grounded_pins_not_driven_high", "kind": "flag", "expected": true, "equipment": ["inspection", "logic analyzer"], "note": "register inspection plus waveform; low voltage alone is not proof"},
+            {"id": "uart_silent", "kind": "flag", "expected": true, "equipment": ["logic analyzer"]},
+            {"id": "startup_packets", "kind": "count", "expected": 0, "equipment": ["radio receiver"]},
+            {"id": "radio_asleep_after_startup", "kind": "flag", "expected": true, "equipment": ["logic analyzer", "current probe"]},
+            {"id": "startup_inputs_replayed", "kind": "count", "expected": 0, "equipment": ["radio receiver"]},
+            {"id": "held_button_needs_release", "kind": "flag", "expected": true, "equipment": ["radio receiver"]},
+            {"id": "new_idle_inputs_work", "kind": "flag", "expected": true, "equipment": ["radio receiver"]}
+        ]
+    },
+    "SVT-003": {
+        "mode": "observation",
+        "requirements": ["SWR-019", "SWR-020", "SWR-021", "SWR-022", "SWR-029"],
+        "description": "Physical interrupts, debounce and gestures",
+        "profiles": ["Release", "Debug"],
+        "uart": "log-when-debug",
+        "capture_seconds": 10,
+        "checks": [
+            {"id": "event_sequence", "kind": "sequence", "equipment": ["radio receiver", "contact stimulus"], "note": "expected and observed decoded packets in order"},
+            {"id": "uart_log_sequence", "kind": "log", "applies": ["Debug"], "equipment": ["serial capture"]},
+            {"id": "duplicate_events", "kind": "count", "expected": 0, "equipment": ["radio receiver"]},
+            {"id": "busy_activity_replayed", "kind": "count", "expected": 0, "equipment": ["radio receiver"]},
+            {"id": "interrupt_wake_observed", "kind": "flag", "expected": true, "equipment": ["logic analyzer", "current probe"]},
+            {"id": "held_low_interrupt_storm", "kind": "flag", "expected": false, "equipment": ["logic analyzer"]},
+            {"id": "held_button_needs_release", "kind": "flag", "expected": true, "equipment": ["radio receiver"]},
+            {"id": "third_press_starts_new_gesture", "kind": "flag", "expected": true, "equipment": ["radio receiver"]},
+            {"id": "triple_press_commands", "kind": "count", "expected": 0, "equipment": ["radio receiver"]},
+            {"id": "boundary_timing_error_ms", "kind": "range", "min": -1, "max": 1, "unit": "ms", "equipment": ["logic analyzer"]}
+        ]
+    },
+    "SVT-004": {
+        "mode": "observation",
+        "requirements": ["SWR-021", "SWR-022", "SWR-023", "SWR-024", "SWR-026", "SWR-027", "SWR-031"],
+        "description": "On-air payload, UID and diagnostics",
+        "profiles": ["Release", "Debug"],
+        "uart": "log-when-debug",
+        "capture_seconds": 10,
+        "checks": [
+            {"id": "uid_matches_host_crc", "kind": "flag", "expected": true, "equipment": ["debugger read-only capture", "host CRC"]},
+            {"id": "distinct_ids_over_power_cycles", "kind": "count", "expected": 1, "equipment": ["radio receiver"]},
+            {"id": "payload_sequence", "kind": "sequence", "equipment": ["radio receiver"]},
+            {"id": "uart_log_sequence", "kind": "log", "applies": ["Debug"], "equipment": ["serial capture"]},
+            {"id": "receiver_crc_valid", "kind": "flag", "expected": true, "equipment": ["radio receiver"]},
+            {"id": "receiver_fec_settings_correct", "kind": "flag", "expected": true, "equipment": ["radio receiver"]},
+            {"id": "ack_wait_observed", "kind": "flag", "expected": false, "equipment": ["logic analyzer"]},
+            {"id": "carrier_mhz", "kind": "range", "min": 868.0, "max": 869.0, "unit": "MHz", "equipment": ["RF analyzer"]},
+            {"id": "rf_power_dbm", "kind": "range", "min": -0.5, "max": 0.5, "unit": "dBm", "equipment": ["RF analyzer"], "needs_conditions": ["supply_v", "temperature_c", "measurement_point"], "note": "+/-0.5 dB around the 0 dBm target"}
+        ]
+    },
+    "SVT-005": {
+        "mode": "observation",
+        "requirements": ["SWR-025"],
+        "description": "Battery measurement and loading; Release only, the fixed Debug battery cannot qualify it",
+        "profiles": ["Release"],
+        "uart": "absent",
+        "capture_seconds": 10,
+        "checks": [
+            {"id": "adc_error_max_abs_v", "kind": "range", "min": 0, "max": 0.05, "unit": "V", "equipment": ["DMM", "lab supply"], "note": "worst absolute error before packet quantization"},
+            {"id": "sample_precedes_led_and_radio", "kind": "flag", "expected": true, "equipment": ["scope"]},
+            {"id": "nibble_follows_rounding", "kind": "flag", "expected": true, "equipment": ["radio receiver", "DMM"]},
+            {"id": "repeat_sample_fresh", "kind": "flag", "expected": true, "equipment": ["scope"]}
+        ]
+    },
+    "SVT-006": {
+        "mode": "observation",
+        "requirements": ["SWR-027", "SWR-028", "SWR-029", "SWR-030"],
+        "description": "Production sleep and pulse power",
+        "profiles": ["Release"],
+        "uart": "absent",
+        "capture_seconds": 40,
+        "checks": [
+            {"id": "uart_silent", "kind": "flag", "expected": true, "equipment": ["logic analyzer"]},
+            {"id": "message_led_ms", "kind": "range", "min": 199, "max": 201, "unit": "ms", "equipment": ["logic analyzer"]},
+            {"id": "tx_truncated", "kind": "flag", "expected": false, "equipment": ["radio receiver"]},
+            {"id": "mcu_idle_only_after_completions", "kind": "flag", "expected": true, "equipment": ["current probe", "logic analyzer"]},
+            {"id": "wake_correct", "kind": "flag", "expected": true, "equipment": ["radio receiver"]},
+            {"id": "unintended_reset", "kind": "flag", "expected": false, "equipment": ["scope"]},
+            {"id": "min_vdd_within_margin", "kind": "flag", "expected": true, "equipment": ["scope"]},
+            {"id": "sleep_current_ua", "kind": "report", "unit": "uA", "equipment": ["current probe"], "note": "reported, no agreed target"},
+            {"id": "event_energy_mj", "kind": "report", "unit": "mJ", "equipment": ["current probe"], "note": "reported, no agreed target"}
+        ]
+    },
+    "SVT-007": {
+        "mode": "observation",
+        "requirements": ["SWR-032"],
+        "description": "Target fault recovery with safe fault fixtures",
+        "profiles": ["Release", "Debug"],
+        "uart": "log-when-debug",
+        "capture_seconds": 10,
+        "checks": [
+            {"id": "shutdown_ms", "kind": "range", "min": 0, "max": 101, "unit": "ms", "equipment": ["logic analyzer"], "note": "100 ms budget from failure detection plus 1 ms tolerance"},
+            {"id": "adc_wait_ms", "kind": "range", "min": 0, "max": 11, "unit": "ms", "equipment": ["logic analyzer"]},
+            {"id": "spi_wait_ms", "kind": "range", "min": 0, "max": 11, "unit": "ms", "equipment": ["logic analyzer"]},
+            {"id": "tx_wait_ms", "kind": "range", "min": 0, "max": 301, "unit": "ms", "equipment": ["logic analyzer"]},
+            {"id": "retransmissions", "kind": "count", "expected": 0, "equipment": ["radio receiver"]},
+            {"id": "pins_and_led_safe", "kind": "flag", "expected": true, "equipment": ["logic analyzer"]},
+            {"id": "later_event_serviceable", "kind": "flag", "expected": true, "equipment": ["radio receiver"]},
+            {"id": "reinitialized_before_next_tx", "kind": "flag", "expected": true, "equipment": ["logic analyzer"]},
+            {"id": "uart_log_sequence", "kind": "log", "applies": ["Debug"], "equipment": ["serial capture"]}
+        ]
     }
 }

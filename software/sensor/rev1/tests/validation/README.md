@@ -7,10 +7,12 @@ means NOT RUN. Never treat a simulated host result as target validation.
 
 ## Prerequisites and procedure
 
-1. Build with `cmake --preset firmware` and `cmake --build --preset firmware`.
-	 Record `sha256sum build/firmware/firmware.ihx` and source/build identity. Verify
-	 that this UART-enabled image is actually flashed; a successful build does not
-	 update the board. An unknown or pre-UART image means NOT RUN before invocation.
+1. Build the Debug (validation) image with `cmake --preset firmware-debug` and
+	 `cmake --build --preset firmware-debug`. The default Release image has no UART
+	 and cannot run SVT-001. Record `sha256sum build/firmware-debug/firmware.ihx`
+	 and source/build identity. Verify that this image is actually flashed; a
+	 successful build does not update the board. A production, pre-UART or
+	 unidentifiable image means NOT RUN before the serial port is opened.
 2. Verify target supply and UART voltage compatibility, board TX/RX/GND wiring,
 	 configured baud, and ST-Link V2 SWIM wiring. Confirmed configuration: internal
 	 HSI (firmware sets nominal 16 MHz), PC5 TX -> adapter RX, PC6 RX <- adapter TX,
@@ -34,8 +36,16 @@ means NOT RUN. Never treat a simulated host result as target validation.
 ```sh
 .venv/bin/python tests/validation/runner.py --test-id SVT-001 \
 	--port <verified-device> --baud 115200 --timeout 5 \
-	--firmware-id <image-checksum> --output build/evidence/<unique-run>
+	--image build/firmware-debug/firmware.ihx --output build/evidence/<unique-run>
 ```
+
+The runner identifies `--image` before touching the port: it reads the adjacent
+`firmware-profile.json` (Release or Debug) and cross-checks the adjacent map for
+the UART symbols. A Release image, missing or inconsistent metadata, or an empty
+image gives NOT RUN (exit 2) with no serial traffic. `--firmware-id <sha256>` is
+accepted instead only if it equals the checksum of an image in `build/firmware`
+or `build/firmware-debug`. The summary records the SHA-256 and profile. The image
+argument asserts what you flashed; the runner cannot read the board back.
 
 The output directory must not already exist. Omitting `--output` chooses a UUID
 under `build/evidence/`. Preserve `summary.json` and `uart.jsonl` together with
@@ -81,3 +91,36 @@ SVT-001 maps to SWR-006, SWR-009 and SWR-011. PASS requires an actual target res
 before the deadline, exit 0 and complete real-mode evidence. Missing prerequisites
 are NOT RUN. Host tests use injected transport and explicitly label reports
 `simulated`; they do not count as SVT evidence.
+
+## Observation cases SVT-002..007
+
+These cases have no target-side TEST reply and no RUN command; `runner.py` refuses them
+(exit 3). `observe.py` judges operator/instrument evidence against the approved criteria in
+`cases.json` and, for the Debug image only, passively captures the UART (never writes).
+
+```sh
+.venv/bin/python tests/validation/observe.py --test-id SVT-003 \
+	--image build/firmware-debug/firmware.ihx --measurements <dir>/measurements.json \
+	--port <verified-device> --baud 115200 --output build/evidence/<unique-run>
+```
+
+- The image profile is identified first (as for SVT-001). Cases needing another profile
+  (SVT-002/005/006 are Release only) report NOT RUN. A Release image or a case marked
+  `absent` rejects `--port` (exit 3): production has no UART and must stay silent.
+- Capture is a fixed deadline from the start (`capture_seconds`, may be shortened, never
+  extended); LOG traffic cannot renew it. Lines over 256 bytes are discarded; LOG lines
+  must match `LOG:TX:<10 uppercase hex>:EVENT=<cause>` with consistent fields. Any
+  `TEST:` line during a capture is a FAIL. LOG lines never produce a pass by themselves.
+- `measurements.json`: `equipment` (named list), optional `stimuli`, and `checks` keyed by
+  check id. Each entry needs `value`, `unit` (where the check has one), a declared
+  `instrument` (or `inspection`), `calibration`, `captured_at` and `raw_files` that exist
+  beside the JSON (SHA-256 recorded). RF power also needs `conditions` (`supply_v`,
+  `temperature_c`, `measurement_point`). Log checks carry the expected `{cause, payload}`
+  list instead.
+- Check outcomes: PASS or FAIL against the criterion; NOT RUN for a missing or incomplete
+  measurement or capture; BLOCKED for a missing approved criterion. The case outcome is the
+  first of FAIL, BLOCKED, NOT RUN, else PASS. Exit codes 0, 1, 2 and 4; 3 for runner errors.
+- Evidence (`summary.json`, `uart.jsonl`) records IDs, command, image hash and profile,
+  a digest of the sources, tool versions, serial settings, equipment, stimuli, tolerances,
+  per-check results and raw-file hashes. Host tests use simulated captures and are not SVT
+  evidence; a PASS needs real instrument files from the real target.

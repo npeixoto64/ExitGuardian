@@ -42,10 +42,12 @@ the existing test infrastructure in an explicitly separate validation image.
   calculated each boot and held in RAM; byte 4 contains command
   in bits 7..6 (status=00, pair=01, unpair=10), reed in bits 5..4
   (open=01, closed=10), battery in bits 3..0. No nonvolatile ID write.
-- Battery sampled before each message with LED off and radio asleep;
+- Release battery sampled before each message with LED off and radio asleep;
   measure nominal 1.224 V VREFINT against VDD using the ADC in 12-bit mode,
   calculating VDD = (1.224 V x 4095) / ADCVREFINT; reject zero/invalid samples.
   0.1 V quantization from 1.8 to 3.3 V, nearest rounding and endpoint clamping.
+  Per owner request on 2026-12-01, Debug does not measure battery voltage and
+  reports a fixed 3.0 V packet level (code 12), not a physical reading.
 - CC1101: 26 MHz crystal, nominal 868.5 MHz, channel 0, GFSK, 1.25 kBaud,
   approximately 102 kHz RX bandwidth, 20.63 kHz deviation, 0 dBm,
   sync 0xD391 repeated with SYNC_MODE=3, eight preamble bytes, whitening,
@@ -64,7 +66,8 @@ the existing test infrastructure in an explicitly separate validation image.
   the readiness wait until SO/MISO indicates ready. Polling renews no deadline.
 - Exactly two firmware builds: Release (production) and Debug (validation).
   Compiler configuration is identical, including optimization and debug-symbol
-  settings; the only functional difference is UART support enabled in Debug.
+  settings; functional differences are UART support and fixed battery reporting
+  in Debug, versus real ADC measurement in Release.
   Release has no UART initialization, output, or receive service. Debug retains
   the UART SVT-001 service and emits the same radio payload plus the causative
   gesture/reed transition. Sensor behavior is otherwise shared. Production and
@@ -131,9 +134,15 @@ the existing UT-005, IT-012, SVT-001, INS-007 and ANA-003 inventories.
 - Compatibility: no UART in production; existing smoke behavior remains in
   validation. Validation diagnostics must never masquerade as TEST responses.
   A 32-bit UID hash is stable but collision-prone and unauthenticated.
-- Remaining review points: establish physical timing/ADC/RF tolerances in
-  design/test planning before those acceptance cases are implemented. They are
-  not additional user-confirmed behaviors.
+- Owner-approved physical acceptance limits (2026-12-01): ADC-derived supply
+  voltage error at most +/-0.05 V before packet quantization, physical timing
+  error at most +/-1 ms, and RF carrier frequency within +/-0.5 MHz of
+  868.5 MHz (868.0..869.0 MHz). Software deadlines and exact host-test
+  boundaries are unchanged. These limits are acceptance criteria, not results.
+- R3 is resolved: on 2026-12-01 the owner approved RF output power within
+  +/-0.5 dB of the 0 dBm target. No supply, temperature or measurement point
+  was specified; each result records them. Frequency tolerance does not
+  establish power accuracy. The register table was also approved that day.
 
 ### Identity-source clarification
 
@@ -145,7 +154,9 @@ The address is owner-supplied, not independently established by the earlier
 DS9178/RM0031 extraction. INS-008 and SVT-004 will retain that provenance and
 verify read extent, repeatability and host/target hash agreement. Those tests
 do not prove global factory uniqueness. No Flash, option-byte or EEPROM writes
-are needed or authorized for identity generation.
+are needed or authorized for identity generation. On 2026-12-01 the owner stated
+the range was tested on the MCU and asked that it be trusted; no capture is
+retained in this repository.
 
 ## Definition of done
 

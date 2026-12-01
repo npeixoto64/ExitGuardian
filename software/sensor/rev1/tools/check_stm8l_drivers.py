@@ -14,6 +14,7 @@ import uuid
 from stm8l_vendor import MODULES, ROOT, DESTINATION
 from check_stm8l_i2c import verify_i2c_packing
 from pack_stm8l_ram import pack
+from archive_stm8 import SPLIT_MODULES, object_layout
 
 
 EXCLUDED_FUNCTIONS = {"ADC_TempSensorCmd", "SYSCFG_RITIMInputCaptureConfig"}
@@ -50,6 +51,7 @@ def check(build, output, summary):
         return result.stdout
 
     run("provenance", ["python3", ROOT / "tools/stm8l_vendor.py", "verify"])
+    run("selective-archive", ["python3", ROOT / "tests/integration/test_stm8_archive.py"])
     database = json.loads((build / "compile_commands.json").read_text())
     entries = {Path(entry["file"]).stem.removeprefix("stm8l15x_"): entry
                for entry in database if "/third_party/stm8l/src/" in entry["file"]}
@@ -68,7 +70,19 @@ def check(build, output, summary):
     summary["archive_sha256"] = digest(archive)
     summary["manifest_sha256"] = digest(DESTINATION / "manifest.json")
     members = run("archive-members", [archiver, "-t", archive]).splitlines()
-    expected_members = [f"stm8l15x_{module}.c.rel" for module in (*MODULES, "flash_ram")]
+    expected_members = []
+    for module in (*MODULES, "flash_ram"):
+        if module not in SPLIT_MODULES:
+            expected_members.append(f"stm8l15x_{module}.c.rel")
+            continue
+        entry = entries[module]
+        command = shlex.split(entry["command"])
+        source = Path(entry["directory"]) / command[command.index("-o") + 1]
+        areas, definitions = object_layout(source)
+        expected_members.extend(f"{source.stem}__{name}.rel"
+                                for name, (area, offset) in definitions.items() if area == "CODE")
+        if areas.get("CONST", 0):
+            expected_members.append(f"{source.stem}__constants.rel")
     expected_members.extend(["flash_ram.c.rel", "stm8l_baud.c.rel"])
     if sorted(members) != sorted(expected_members):
         raise ValueError("Archive membership differs from the reviewed inventory")
@@ -144,7 +158,7 @@ def check(build, output, summary):
         raise ValueError("CC reader is not the reviewed balanced naked sequence")
     negative = output / "missing-definition.lib"
     shutil.copy2(archive, negative)
-    run("remove-definition", [archiver, "-ds", negative, "stm8l15x_adc.c.rel"])
+    run("remove-definition", [archiver, "-ds", negative, "stm8l15x_adc.c___ADC_Init.rel"])
     failure = run("missing-definition", [compiler, *flags, *LINK_FLAGS,
                   output / "adc.c", negative, "-o", output / "negative.ihx"],
                   expect_failure=True)

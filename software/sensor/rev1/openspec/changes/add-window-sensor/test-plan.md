@@ -31,14 +31,21 @@
 - Production has no UART. Observe radio, pins and current externally. Debugger
   attachment and validation instrumentation can change sleep behavior; disconnect
   them for production power measurements and record fixture loading.
-- Gate R3 must establish numerical physical timing and ADC error limits before
-  acceptance runs. Characterization data may be collected first, but cannot be
-  relabeled PASS against thresholds chosen after seeing the results.
+- Owner-approved limits (2026-12-01): ADC-derived supply voltage error at most
+  +/-0.05 V before packet quantization, physical timing error at most +/-1 ms,
+  and carrier frequency within +/-0.5 MHz of 868.5 MHz (868.0..869.0 MHz).
+  Software deadlines and exact host-test boundaries remain unchanged.
+- RF output power is accepted within +/-0.5 dB of the 0 dBm target (approved
+  2026-12-01); record supply, temperature and measurement point with each result.
+- Record reference measurements and instrument uncertainty with each physical
+  result; uncertainty does not enlarge these limits. Characterization may proceed,
+  but cannot be relabeled PASS against thresholds chosen after seeing results.
 
 ## Test traceability matrix
 
 All cases below are planned, not executed. R1 is resolved as zero pending events
-and ignore-while-busy. R2 gesture/startup rules are approved; R3 remains open.
+and ignore-while-busy. R2 gesture/startup rules are approved; R3 is resolved
+(output power +/-0.5 dB around 0 dBm).
 
 Selected firmware limits: ADC 10 ms, SPI 10 ms, radio SO-ready 10 ms,
 TX completion 300 ms, total
@@ -48,8 +55,9 @@ Timer start/end definitions are approved: ADC from measurement preparation
 readiness wait to SO/MISO ready; SPI from transfer start after readiness through
 the last byte of the complete transfer; TX from issuing STX to confirmed local
 completion; shutdown from failure detection to cleanup completion. Polling
-renews no deadline. Only physical timing/ADC/RF tolerances remain open in R3.
-Do not treat these values as measured evidence.
+renews no deadline. Physical timing +/-1 ms, ADC voltage +/-0.05 V, RF
+carrier-frequency +/-0.5 MHz and RF output-power +/-0.5 dB tolerances are approved.
+Do not treat approved limits as measured evidence.
 
 | Requirement ID | Test ID | Type | Location | Status |
 |---|---|---|---|---|
@@ -60,14 +68,14 @@ Do not treat these values as measured evidence.
 | SWR-022 | UT-007, IT-013, SVT-003/004 | UT/IT/SVT | Host, target | NOT RUN |
 | SWR-023 | UT-009, INS-008, SVT-004 | UT/INS/SVT | Host, inspection, target | NOT RUN |
 | SWR-024 | UT-010, IT-013, SVT-004 | UT/IT/SVT | Host, target | NOT RUN |
-| SWR-025 | UT-011, IT-013, ANA-004, SVT-005 | UT/IT/ANA/SVT | Host, analysis, target | BLOCKED for R3 physical accuracy |
-| SWR-026 | UT-012, IT-014, ANA-005, SVT-004 | UT/IT/ANA/SVT | Host, cross-build, target | NOT RUN |
+| SWR-025 | UT-011, IT-013, ANA-004, SVT-005 | UT/IT/ANA/SVT | Host, analysis, target | NOT RUN; +/-0.05 V accuracy limit approved |
+| SWR-026 | UT-012, IT-014, ANA-005, SVT-004 | UT/IT/ANA/SVT | Host, cross-build, target | NOT RUN; +/-0.5 dB output-power limit approved |
 | SWR-027 | UT-012, IT-013/014, SVT-004/006 | UT/IT/SVT | Host, cross-build, target | NOT RUN |
-| SWR-028 | UT-008, IT-013, SVT-002/006 | UT/IT/SVT | Host, target | BLOCKED for R3 physical timing |
+| SWR-028 | UT-008, IT-013, SVT-002/006 | UT/IT/SVT | Host, target | NOT RUN; +/-1 ms timing limit approved |
 | SWR-029 | UT-008, IT-013/014, ANA-004, SVT-006 | UT/IT/ANA/SVT | Host, cross-build, target | NOT RUN |
 | SWR-030 | IT-015, INS-009, ANA-004, SVT-001/006 | IT/INS/ANA/SVT | Builds, target | NOT RUN |
 | SWR-031 | UT-013, IT-016, SVT-001/004 | UT/IT/SVT | Host, target | NOT RUN |
-| SWR-032 | UT-012, IT-013/014, ANA-004, SVT-007 | UT/IT/ANA/SVT | Host, cross-build, target | NOT RUN; physical timing acceptance awaits R3 |
+| SWR-032 | UT-012, IT-013/014, ANA-004, SVT-007 | UT/IT/ANA/SVT | Host, cross-build, target | NOT RUN; +/-1 ms timing limit approved |
 | SWR-011/014 | UT-004, IT-010/015, INS-007, SVT-001 | UT/IT/INS/SVT | Host, target | NOT RUN on new profiles |
 | SWR-001..009, SWR-012/013/015..017 | Retained regression cases below | UT/IT/INS/ANA/SVT | Existing ownership | NOT RUN on change |
 
@@ -99,7 +107,7 @@ Do not treat these values as measured evidence.
 - **Evidence:** Unity output with input times and emitted semantic events.
 
 ### UT-008 - Sensor lifecycle
-- **Requirements / type / execution:** SWR-021/028/029; UT; host x64.
+- **Requirements / type / execution:** SWR-021/022/028/029; UT; host x64.
 - **Setup:** Fake LED, radio completion, time and input edges; no pending-event queue.
 - **Procedure:** Test startup at 999/1000/1001 ms; both reed directions; unchanged
   reed; TX completion at 150 and 250 ms with 200 ms LED; repeated wakes;
@@ -107,13 +115,22 @@ Do not treat these values as measured evidence.
   during ADC, TX, LED-only wait and recovery; test re-arm boundaries, changed
   reed level and held button at busy exit. Change inputs during startup,
   including immediately before/after its end; hold the button across startup.
+  Make each recognized single/double/long command eligible in the same idle
+  processing cycle as each reed direction. Also test a reed transition with
+  only a raw button edge or unfinished gesture, and button activity after a
+  reed event has already begun battery sampling.
 - **Expected / pass criteria:** No synthetic startup packet; distinct accepted
-  idle-time reed events; LED and radio deadlines independent; no early Halt or
+  idle-time reed events unless a same-cycle button command takes priority;
+  LED and radio deadlines independent; no early Halt or
   lost eligible idle wake. Busy activity causes no deferred packet or ADC sample;
   active packet stays immutable and GDO/timers continue. Re-baseline reed silently,
   require button release before a fresh press, and accept new idle-time edges.
   Startup activity is never replayed; the reed baseline is its level at startup
   completion, with no report, and a held button requires release then a new press.
+  Each simultaneous case selects exactly one button event with the newly
+  accepted reed state, one ADC sequence and one packet; no separate reed status
+  appears during processing or after re-arm. Unfinished gestures do not take
+  priority. Button activity never preempts or mutates an already active event.
 - **Evidence:** Exact state/action trace and Unity assertions.
 
 ### UT-009 - Identity CRC and extent
@@ -140,6 +157,10 @@ Do not treat these values as measured evidence.
 ### UT-011 - Battery arithmetic
 - **Requirements / type / execution:** SWR-025; UT; host x64.
 - **Setup:** Production ADC conversion/quantization arithmetic with reference constants explicit.
+- **Debug exception:** UT-011-debug compiles the hardware-free fixed adapter,
+  verifies synthetic sample 1671 -> 2999 mV -> packet code 12 (3.0 V), repeated
+  events, immediate completion, cancellation and invalid calls. It does not
+  compile the STM8 ADC adapter or establish physical voltage accuracy.
 - **Procedure:** Sweep millivolts across every 50 mV rounding boundary, clamps,
   1800/1850/3000/3300 mV; test zero/out-of-range ADC input and largest intermediates.
   Check the 12-bit conversion against (1224 x 4095) / ADCVREFINT in millivolts;
@@ -154,7 +175,7 @@ Do not treat these values as measured evidence.
 - **Setup:** Scripted SPI, SO-ready, GDO and time fakes.
 - **Procedure:** Verify register fields; reset/wake sequence; complete FIFO before
   STX; sync/end event pair; stale/absent GDO; alternating status reads; stuck
-  SO, SPI failure, underflow and recovery. Use R3-approved deadline constants.
+  SO, SPI failure, underflow and recovery. Use the approved deadline constants.
   Exercise SO-ready at 9/10/11 ms and permanently not ready; verify failure
   by 10 ms if readiness is absent, with no deadline renewal on polling.
   During cleanup, verify even a new readiness wait cannot exceed the remaining
@@ -186,6 +207,9 @@ Do not treat these values as measured evidence.
   ADC/radio failures, sleep-race edges and time wrap. Check zero-queue behavior
   throughout busy and at re-arm; exercise second-long-hold, third-press and
   startup-ignore/re-arm rules with the real composed recognizer.
+  Align each recognized button command with each accepted reed direction in
+  one idle cycle; check the selected cause and encoded reed bits. Contrast
+  unfinished gestures and button activity arriving after ADC has started.
   Exercise ADC/SPI/TX 10/10/300 ms boundaries from the approved starting points;
   include reference startup in ADC time and all bytes in one SPI transfer budget.
   Verify no fabricated packet after ADC failure, no retransmission,
@@ -193,7 +217,11 @@ Do not treat these values as measured evidence.
 - **Expected / pass criteria:** Event cause/state preserved, ADC before LED/radio,
   packet bytes correct, independent completions, no fabricated samples or lost
   eligible idle-time events. Busy-time inputs are discarded without replay or
-  catch-up reports; fresh events work after re-arm and bounded recovery under R3.
+  catch-up reports; fresh events work after re-arm and approved bounded recovery.
+  For same-cycle eligible reed/button events, button priority produces one
+  immutable packet carrying the newly accepted reed state and button cause,
+  with no additional reed-status packet or later replay. Priority is only for
+  recognized commands and does not interrupt an already active event.
 - **Evidence:** Native executable log and action-order trace; no hardware claim.
 
 ### IT-014 - STM8 adapter and vector integration
@@ -215,11 +243,15 @@ Do not treat these values as measured evidence.
   profile metadata. Reject known production identity in UART test preflight.
   Compare compiler/linker configuration for Release and Debug, including
   optimization and debug-symbol settings. Allow only UART feature selection,
-  its dependent source linkage, output paths and profile metadata to differ.
+  its dependent source linkage, the fixed Debug versus real Release battery
+  adapter, the Debug omission of the sleep adapter and sleep branch, output paths
+  and profile metadata to differ. Reject ADC linkage in
+  Debug and verify Release retains the real ADC setup/cleanup/deadline checks.
 - **Expected / pass criteria:** Separate caches/outputs; production has no linked
   UART/diagnostic/smoke path; validation has them and shares sensor core.
   Identical toolchain/compiler policy; no implicit CMake build-type flag
-  differences and no profile-dependent sensor/radio/timing/recovery behavior.
+  differences; shared sensor/radio/timing/recovery behavior except that Debug
+  returns its fixed battery value immediately without measuring the supply.
   No automatic flashing/serial access; preflight returns NOT RUN before sending.
 - **Evidence:** Commands, compared build settings, images, SHA256, maps and
   negative-preflight test output.
@@ -261,7 +293,8 @@ Do not treat these values as measured evidence.
 - **Expected / pass criteria:** Flash within 0x8000..0x9FFF, static data below
   0x0300, stack reservation maintained, no heap/recursion; defendable concurrency
   and numerical limits. Unknown stack high-water or electrical data is not PASS.
-- **Evidence:** Maps/assembly, calculations, R3-approved limits and physical follow-ups.
+- **Evidence:** Maps/assembly, calculations, approved +/-0.05 V voltage and
+  +/-1 ms timing limits and physical follow-ups.
 
 ### ANA-005 - Radio configuration and errata analysis
 - **Requirements / type / execution:** SWR-026/027/032; ANA; documentation/calculation.
@@ -271,6 +304,8 @@ Do not treat these values as measured evidence.
 - **Expected / pass criteria:** Core values match design, five-byte FEC packet
   is valid, 179.33 ms nominal airtime explained, stable-read and abort hazards
   addressed. PA setting is reference-board guidance, not measured output power.
+  Carrier-frequency acceptance is 868.0..869.0 MHz; output-power acceptance
+  is +/-0.5 dB around 0 dBm (approved 2026-12-01), not yet measured.
 - **Evidence:** Register worksheet, formula results and errata checklist.
 
 ### SVT-001 - Retained UART smoke regression
@@ -294,7 +329,7 @@ Do not treat these values as measured evidence.
   Toggle reed/button during the startup pulse, leave reed changed and button
   held at its end, then release and apply new eligible input changes.
 - **Timeout:** 5 s per power cycle.
-- **Expected / pass criteria:** 1000 ms nominal pulse within R3-approved tolerance;
+- **Expected / pass criteria:** Startup pulse within 999..1001 ms inclusive;
   no grounded-pin pull-up/output conflict; radio asleep afterward. Low voltage
   on a grounded pin alone cannot prove it was not being driven high.
   No startup input is replayed; final reed state becomes the silent baseline.
@@ -308,7 +343,8 @@ Do not treat these values as measured evidence.
   and payloads expected, production UART silent. No new TEST command is assumed.
 - **Procedure:** Apply 10 ms bounce followed by 30 ms stable input; exercise
   300/500 ms double intervals and 1.5/2.5 s holds; correlate accepted events,
-  packets and interrupt wake. Boundary cases use approved tolerance methodology.
+  packets and interrupt wake. Physical timing error is at most +/-1 ms at
+  debounce and gesture boundaries; host checks retain exact software boundaries.
   Start normal cases from idle. Inject reed/button changes while busy; leave
   the reed changed and button held through completion, then release the button
   and apply new idle-time edges. Observe that GDO/LED completion still proceeds.
@@ -335,13 +371,20 @@ Do not treat these values as measured evidence.
 - **Timeout:** 10 s per event, including long-press stimulus.
 - **Expected / pass criteria:** Stable UID/hash and big-endian ID; commands/reed/
   battery fields correct; valid receiver CRC, correct FEC settings; no ACK wait.
-  RF power accuracy cannot pass from register readback alone; use approved R3 RF
-  tolerance or mark that subcheck BLOCKED/NOT RUN. Multiple devices improve
+  Measured carrier frequency is within 868.0..869.0 MHz inclusive. RF power
+  accuracy cannot pass from register readback or frequency acceptance; it
+  requires a measurement within +/-0.5 dB of 0 dBm with conditions recorded,
+  and measurements not executed remain NOT RUN. Multiple devices improve
   identity confidence but do not prove absence of hash collisions.
 - **Evidence:** UID dump, independent CRC, image identities, RF/receiver captures,
   register readback and UART transcript where applicable.
 
 ### SVT-005 - Battery measurement and loading
+
+Use Release for physical ADC accuracy, sequencing and loading measurements.
+The owner-approved fixed Debug source reports code 12 regardless of supply and
+cannot qualify these requirements. Debug-only observations are NOT RUN for ADC
+qualification; injected host failures remain software-path tests only.
 - **Requirements / type / execution:** SWR-025; SVT; target with controlled supply.
 - **Setup:** Battery removed; safe lab supply, DMM and scope; ADC/reference setup
   inspected. Never drive beyond datasheet limits to test software saturation.
@@ -352,7 +395,8 @@ Do not treat these values as measured evidence.
   relative to LED and CSn; repeat shortly after a previous transmission.
 - **Timeout:** 10 s per event after supply stabilization.
 - **Expected / pass criteria:** Sample precedes both loads, code follows rounding;
-  absolute error within the R3-approved ADC budget, not an assumed half-LSB.
+  ADC-derived voltage before packet quantization differs from the reference
+  measurement by at most 0.05 V, not an assumed half-LSB of the packet encoding.
   Quantization boundaries affected by analog uncertainty are analyzed explicitly.
 - **Evidence:** Supply/DMM readings, raw ADC values, derived voltage, packets and waveform.
 
@@ -369,6 +413,8 @@ Do not treat these values as measured evidence.
 - **Timeout:** 10 s active sequence plus a fixed 30 s idle capture per case.
 - **Expected / pass criteria:** No truncated TX, MCU idle only after required
   completions, correct subsequent wake, no continuous activity, UART disabled.
+  Message LED duration is within 199..201 ms inclusive; other physical timing
+  checks use the approved +/-1 ms limit without changing software deadlines.
   Supply stays within approved operating margin with no unintended reset.
   Report measured sleep/current/energy; no unagreed lifetime or microamp target.
 - **Evidence:** Current and voltage traces, minimum VDD, temperature/cell state,
@@ -376,7 +422,7 @@ Do not treat these values as measured evidence.
 
 ### SVT-007 - Target fault recovery
 - **Requirements / type / execution:** SWR-032; SVT; target with safe fault fixture.
-- **Setup:** R3-approved deadlines and failure policy; isolate signals before
+- **Setup:** Approved deadlines and failure policy; isolate signals before
   fault injection. Never short opposing push-pull outputs to simulate stuck pins.
 - **Stimulus / UART:** Missing radio readiness, missing GDO event and ADC failure
   through safe fixtures or explicitly identified fault-test images; validation
@@ -385,7 +431,8 @@ Do not treat these values as measured evidence.
   trigger a new event; verify reset/reinitialization before another transmission.
   First observe fault removal without a new event to check that no retransmission
   occurs; measure the total shutdown interval from failure detection separately
-  from any remaining LED indication. Use R3-approved physical timing tolerances.
+  from any remaining LED indication. Use the approved +/-1 ms physical timing
+  tolerance without changing software budgets or their start/end definitions.
 - **Timeout:** Capture limit 10 s per fault; acceptance uses the tighter approved
   firmware deadline, not this host timeout.
 - **Expected / pass criteria:** Bounded wake time, safe pins/LED, later events
@@ -431,7 +478,7 @@ link-only harnesses remain required; never flash the RAM or archive probes.
 | IT-013..016 | NOT RUN | No implementation image | Planned integration/profile checks |
 | INS-008/009 | NOT RUN | No implementation image | Planning observations are not implementation inspection |
 | ANA-004/005 | NOT RUN | No implementation image | Prior calculations are inputs, not completed analyses |
-| SVT-002..007 | NOT RUN | No target run authorized | R3-dependent acceptance limits also require review |
+| SVT-002..007 | NOT RUN | No target run authorized | ADC, timing, carrier-frequency and output-power limits approved |
 | Retained regressions including SVT-001 | NOT RUN | New profiles not built | Historical evidence retained, not reused as new PASS |
 
 ## Coverage / gaps
@@ -441,8 +488,10 @@ link-only harnesses remain required; never flash the RAM or archive probes.
   or target execution is claimed. OpenSpec validation checks artifact structure only.
 - R1 zero-queue behavior is specified but not implemented or tested.
 - R2 gesture/startup behavior is specified but not implemented or tested.
-- R3 physical timing/ADC/RF tolerance
-  limits require owner review before affected implementation and acceptance tests.
+- ADC +/-0.05 V, physical timing +/-1 ms and carrier-frequency +/-0.5 MHz
+  limits were approved on 2026-12-01; no physical results are claimed.
+- RF output-power tolerance of +/-0.5 dB around 0 dBm was approved on
+  2026-12-01 (R3 resolved); no physical result is claimed.
 - UID source address/length are owner-supplied; readback and stability tests
   cannot prove global uniqueness or manufacturer support.
 - Production radio power, sleep current, supply margin, ADC accuracy, interrupt

@@ -3,7 +3,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tests.support.serial_fake import Clock, Transport
+from tests.support.serial_fake import Clock, Transport, write_image
 from tests.validation.evidence import Evidence, TRANSCRIPT_LIMIT, TranscriptLimitError
 from tests.validation.runner import Config, run
 
@@ -11,7 +11,8 @@ from tests.validation.runner import Config, run
 class DeadlineTests(unittest.TestCase):
     def attempt(self, transport, timeout=5.0):
         with TemporaryDirectory() as directory:
-            return run(Config(port="fake", baud=9600, firmware_id="simulated", timeout=timeout),
+            image = write_image(Path(directory) / "image")
+            return run(Config(port="fake", baud=9600, image=str(image), timeout=timeout),
                        Path(directory) / "run", transport_factory=lambda config: transport,
                        clock=transport.clock)
 

@@ -3,20 +3,12 @@
 uint16_t stm8l_baud_divisor(uint32_t clock_hz, uint32_t baud)
 {
     uint32_t quotient;
-    uint32_t remainder;
-    if (clock_hz == 0 || baud == 0) {
+    if (baud == 0 || clock_hz < baud) {
         return 0;
     }
-    quotient = clock_hz / baud;
-    if (quotient > 65535UL) {
+    quotient = (clock_hz - baud + baud / 2) / baud;
+    if (quotient < 15 || quotient > 65534UL) {
         return 0;
     }
-    remainder = clock_hz % baud;
-    if (remainder >= baud - remainder) {
-        quotient++;
-    }
-    if (quotient < 16 || quotient > 65535UL) {
-        return 0;
-    }
-    return (uint16_t)quotient;
+    return (uint16_t)(quotient + 1);
 }

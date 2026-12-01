@@ -17,6 +17,32 @@ class DiscoveryTests(unittest.TestCase):
         print(f"COMMAND: {list(args)}\nEXIT: {result.returncode}\n{result.stdout}")
         return result
 
+    def test_SWR005_registration_has_one_label_a_timeout_and_every_planned_id(self):
+        result = self.command("ctest", "--test-dir", str(BUILD), "--show-only=json-v1")
+        self.assertEqual(0, result.returncode)
+        tests = json.loads(result.stdout)["tests"]
+        names = [test["name"] for test in tests]
+        self.assertEqual(len(names), len(set(names)))
+        for test in tests:
+            properties = {item["name"]: item["value"] for item in test["properties"]}
+            suites = set(properties["LABELS"]) & {"unit", "integration"}
+            self.assertEqual(1, len(suites), test["name"])
+            self.assertEqual(test["name"].startswith("UT-"), "unit" in suites, test["name"])
+            self.assertTrue(0 < properties["TIMEOUT"] <= 30, test["name"])
+        planned = ([f"UT-{number:03d}" for number in range(1, 14)] +
+                   [f"IT-{number:03d}" for number in (3, 4, 5, 6, 7, 8, 10, 13, 16)])
+        for identifier in planned:
+            self.assertTrue(any(name == identifier or name.startswith(identifier + "-")
+                                for name in names), identifier)
+
+    def test_SWR005_every_host_test_source_is_registered(self):
+        registration = (ROOT / "tests/CMakeLists.txt").read_text()
+        explicit_only = {"test_stm8_archive.py"}
+        for folder in ("unit", "integration"):
+            for path in sorted((ROOT / "tests" / folder).glob("test_*")):
+                if path.suffix in (".c", ".py") and path.name not in explicit_only:
+                    self.assertIn(f"{folder}/{path.name}", registration, path.name)
+
     def test_SWR004_SWR005_selection_and_failures(self):
         selections = {}
         for suite, prefix in (("unit", "UT-"), ("integration", "IT-")):
