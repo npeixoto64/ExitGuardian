@@ -21,7 +21,8 @@ TL;DR:
     CLEAN: rm -rf build
     COMFIGURE: cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-stm8-sdcc.cmake
     BUILD: cmake --build build
-    FLASH: stm8flash -c stlinkv2 -p STM8L051F3 -w build/fw.ihx
+    FLASH:  (without verify) stm8flash -c stlinkv2 -p STM8L051F3 -w build/fw.ihx
+            (with verification) stm8flash -c stlinkv2 -p STM8L051F3 -v build/fw.ihx
     RESET: stm8flash -c stlinkv2 -p STM8L051F3 -R
 
 Gateway <-> programmer:
