@@ -25,6 +25,10 @@ TL;DR:
             (with verification) stm8flash -c stlinkv2 -p STM8L051F3 -v build/fw.ihx
     RESET: stm8flash -c stlinkv2 -p STM8L051F3 -R
 
+Serial port:
+    sudo minicom -D /dev/ttyUSB0 -b 115200
+    sudo minicom -D /dev/ttyUSB1 -b 115200
+
 Gateway <-> programmer:
 1. VDD -> violet
 2. DATA -> grey
