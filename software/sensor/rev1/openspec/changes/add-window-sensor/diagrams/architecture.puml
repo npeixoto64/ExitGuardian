@@ -1,0 +1,36 @@
+@startuml
+title Window sensor ownership and profiles
+package "Portable application" {
+  [Input debounce and gestures] as inputs
+  [Sensor controller] as sensor
+  [CRC identity and packet encoder] as packet
+  [CC1101 transaction logic] as radio
+  inputs --> sensor : accepted events
+  sensor --> packet : UID / command / reed / battery
+  sensor --> radio : immutable five-byte packet
+}
+interface "Platform contracts" as platform
+inputs --> platform : time and input snapshot
+sensor --> platform : ADC / LED / sleep
+packet --> platform : read-only UID bytes
+radio --> platform : SPI / CSn / GDO state
+package "Target only" {
+  [STM8 adapters and EXTI ISRs] as stm8
+  [ST peripheral drivers] as vendor
+  stm8 --> vendor
+}
+platform <|.. stm8
+[Host fakes] ..|> platform
+[Production entry] --> sensor
+[Validation entry] --> sensor
+[Validation entry] --> [UART diagnostics and smoke service]
+sensor ..> [UART diagnostics and smoke service] : validation-only observer
+note bottom of stm8
+PB1 GDO0, PA2 reed, PA3 button interrupts
+UID: 12 bytes at 0x4865..0x4870
+No nonvolatile identity writes
+end note
+note bottom of [Production entry]
+No UART adapter, service or diagnostics
+end note
+@enduml

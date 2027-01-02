@@ -1,0 +1,303 @@
+{
+  "archive_sha256": "4a4fa80af59421449674266bd48f1f7638bad2cb3cb44a66e8b4eddc3d29ddf3",
+  "package_version": "1.6.2",
+  "driver_version": "1.6.1",
+  "device": "STM8L05X_LD_VL",
+  "normalization": "CRLF to LF in .h and .c only, before ordered patches",
+  "modules": [
+    "adc",
+    "beep",
+    "clk",
+    "dma",
+    "exti",
+    "flash",
+    "gpio",
+    "i2c",
+    "irtim",
+    "itc",
+    "iwdg",
+    "pwr",
+    "rst",
+    "rtc",
+    "spi",
+    "syscfg",
+    "tim2",
+    "tim3",
+    "tim4",
+    "usart",
+    "wfe",
+    "wwdg"
+  ],
+  "files": {
+    "driver-release.html": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/Release_Notes.html",
+      "original_sha256": "75232887afa901ec5911bf6d23d028a4e3dac46fede030c0a8c7ec9d99f7742c",
+      "baseline_sha256": "75232887afa901ec5911bf6d23d028a4e3dac46fede030c0a8c7ec9d99f7742c"
+    },
+    "inc/stm8l15x.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x.h",
+      "original_sha256": "809f25d2c71f15c8a0576986a7cc8376b93a5ee96dd7e2052f1e034cac77b71a",
+      "baseline_sha256": "28e4efec058c03cee1cbdf5e8981d9301a7aa9e1f4083fad01edd654561012fd"
+    },
+    "inc/stm8l15x_adc.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_adc.h",
+      "original_sha256": "555a6c8553bded018b13bb120b79d77ff8a847e3a19a0b2c91bfe7b8915425fe",
+      "baseline_sha256": "fe09dc3aadc9617bc5ffb1361f4b5add08580ea7b04a880102ca3dbdd219ed7b"
+    },
+    "inc/stm8l15x_aes.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_aes.h",
+      "original_sha256": "f30c4d01e5dcf91b2ae3267a33cd1454bf11d5c4f510f80812a69d1cf74eef22",
+      "baseline_sha256": "9f4902c2ab17719c40097ab5e7f8a2dc45422979131f84187269bebd83309b4c"
+    },
+    "inc/stm8l15x_beep.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_beep.h",
+      "original_sha256": "5478cc8b08fe0e57a68eeed3bb7fead0eb5de167ee77ad2f9f843c71e186368c",
+      "baseline_sha256": "27cd7db74d21c13f5b52b6aed479f2c093751628d66e194ea3637e2ea04f8373"
+    },
+    "inc/stm8l15x_clk.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_clk.h",
+      "original_sha256": "cb144777bedb0f20f6121223db0b04b1d45ae9d808a68b9f28737f944cc7130d",
+      "baseline_sha256": "615f7b112c309b45fcea4bbfaeefdde945373acda4524dbaeadabbdad1580708"
+    },
+    "inc/stm8l15x_comp.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_comp.h",
+      "original_sha256": "7aa0dd241966d899aeee699b3379d5ce325932449063c0d842345b0fbf55504f",
+      "baseline_sha256": "fca9dfc597e3ed9fe7f09daabd996f0b855686fc442a993f43ccb5c96b151911"
+    },
+    "inc/stm8l15x_dac.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_dac.h",
+      "original_sha256": "94b58040f8cdba644e68fe57367ae82f2e1a22dff8eb9e5f7042fd3d251edae3",
+      "baseline_sha256": "823a5ecd4be687503b1e251b31bc063306dfe62ed7345e25fb1ba651e5f7c5fd"
+    },
+    "inc/stm8l15x_dma.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_dma.h",
+      "original_sha256": "8dffacb4f6a4f921bcd61f91494ff71f56aaaccbfde13b6fed5c5e0627c38799",
+      "baseline_sha256": "21d86cb8e47daf8c3f61707deaa2549ddeaa4f5046567f4ffea24b83eba8b914"
+    },
+    "inc/stm8l15x_exti.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_exti.h",
+      "original_sha256": "2beee25dc9eb1a550686eb59ecb9943ec2dcedd519d87ca6d7f894b828ef034b",
+      "baseline_sha256": "c7a4a6de924e580be6268fca1e364e6ca900736f9fd55b5e0d79bd0178d999af"
+    },
+    "inc/stm8l15x_flash.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_flash.h",
+      "original_sha256": "764c38c3708e2f78b6c5cecf27aebbeda9fc7013aca061913dfa945eb30a1942",
+      "baseline_sha256": "f0d9bbc958e3cee5d0d17912ca0a4727e34a16964e43abd3b6ffaf7e1911e088"
+    },
+    "inc/stm8l15x_gpio.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_gpio.h",
+      "original_sha256": "444448210333cad44a2b06833613fc17fd87038c1158c97124339ab4850e98c0",
+      "baseline_sha256": "d018dfb5d0933e613cbaa1d87725629502f4770b27f05b96a07749eda0403de8"
+    },
+    "inc/stm8l15x_i2c.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_i2c.h",
+      "original_sha256": "85d9eee0bde624208b0dee45034183c4567d14919e7b9665ab296ac1b78f0e2f",
+      "baseline_sha256": "7db19967586cac3aa3dc4e27acd54020ecd3b69d2721ba2f08fc96882b3e235c"
+    },
+    "inc/stm8l15x_irtim.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_irtim.h",
+      "original_sha256": "72d31bd3ad23a7e0a81563b097d5f17ef33e7a7e3c07e088df92a41a7278e9e5",
+      "baseline_sha256": "b2206f336abefe8749f9380cbcc574dd6959d134a29a56b8b209f82c14b89315"
+    },
+    "inc/stm8l15x_itc.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_itc.h",
+      "original_sha256": "a0d7c87abb8f512612a87f18a1913439d4b86d6130355cb8860dbad9e0ca1d23",
+      "baseline_sha256": "fd34fa53003dba6bd1633f8f80890b1db4b5915b26968fc514d79f2524b2931f"
+    },
+    "inc/stm8l15x_iwdg.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_iwdg.h",
+      "original_sha256": "9202dab4d3fdf1ee7e5c31fc08385938d2ca74ba7a6a0ab7fb9b35eaf7e818de",
+      "baseline_sha256": "370503011ceef530fd7b5d93dde577958c84e0403b2d45e360010ebc4a630624"
+    },
+    "inc/stm8l15x_lcd.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_lcd.h",
+      "original_sha256": "05b8045ba4f2688871deb0e3bf700aa0cc57c2b5eb088ebbfa78a003ccfb78f8",
+      "baseline_sha256": "979b3b36657cae4fae859690bbcba280e34fe682082921d8b0663ff85a0b5314"
+    },
+    "inc/stm8l15x_pwr.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_pwr.h",
+      "original_sha256": "15044f60567a5dad610f3b650398520b0088db725d4b5911901519ab339dc688",
+      "baseline_sha256": "053ee16c71cd5e667bc40c727510be3783896e171b1a64b5918f6443a721cf9e"
+    },
+    "inc/stm8l15x_rst.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_rst.h",
+      "original_sha256": "98864bc4de5cf8ad752796b446c1c2d1b498957a5e156adc7e9f4d61730eb742",
+      "baseline_sha256": "ca1ceb91785deee4a95ccf7f666a05efbfee54a075be267f173eafda798a42f4"
+    },
+    "inc/stm8l15x_rtc.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_rtc.h",
+      "original_sha256": "6f2ee3a14f14bc13e7984389d553b7b25135b8c1f26a50702d292ef9cbbaddda",
+      "baseline_sha256": "7498791f39866647ba1656794fb0dfa7569fb5785e515caa0072d48cacabaf15"
+    },
+    "inc/stm8l15x_spi.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_spi.h",
+      "original_sha256": "3b6c3e16e3bd791947c6c5b0f9e9731f71a8f09df8bd7855aa7dc03d1c7d0e23",
+      "baseline_sha256": "15e36e327292f527ba1258b193a640a3ab638f133d43d62fc178518653729040"
+    },
+    "inc/stm8l15x_syscfg.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_syscfg.h",
+      "original_sha256": "beffe007a3bed353e666d0a740baa34c09d8f657d3b9db4fc145ac701b8e000c",
+      "baseline_sha256": "d096b6dda3aa011838eb5a3c138f59f033eb34232a78ade4a52a7640685fa972"
+    },
+    "inc/stm8l15x_tim1.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_tim1.h",
+      "original_sha256": "10a2d06f74d5ac308c2dcda673e1c17ad351f2c363aa980bbac77facb53d9763",
+      "baseline_sha256": "badd798c11f101fbede59c59fb9e66e968501f1d6223062b178c55ce0f747c6f"
+    },
+    "inc/stm8l15x_tim2.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_tim2.h",
+      "original_sha256": "c8f2c941c57154b41fa5b5203c04ef6fc523b1ce80e3313c83426c105808f945",
+      "baseline_sha256": "8c6c2cfbe607b89eebb22809b97629aebdeba8d26d9af1541bc93cf39e830055"
+    },
+    "inc/stm8l15x_tim3.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_tim3.h",
+      "original_sha256": "6b8c147699aa4f8a8793fdfd23cfa5b2eea52a4726094ba1eb4f46cc64f172b9",
+      "baseline_sha256": "f9e046fed69a6699ae9cf72ba21737aeff8d71907868316e599709466920dd96"
+    },
+    "inc/stm8l15x_tim4.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_tim4.h",
+      "original_sha256": "47b5b12e4430ef5674805e232d08d688dd82a7be1568dc1d60f180bb3c5b41e5",
+      "baseline_sha256": "5e0033202e8b062d49e924fd2d1689f9a7a1d528466b19ddb4b4dbab75a7a31c"
+    },
+    "inc/stm8l15x_tim5.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_tim5.h",
+      "original_sha256": "2c77ca153efc2252c1d3638a3540ea85554e1ee8bb7401e38acfb48fb3876d98",
+      "baseline_sha256": "8b41bf725c4a093b5c7ee0654ee85a58dbe86585e4ae64568f54757a3ee61bdc"
+    },
+    "inc/stm8l15x_usart.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_usart.h",
+      "original_sha256": "47c5327ea2a490ea2113192d5dec0229624bc5d02f2585a4e13946111fa4d869",
+      "baseline_sha256": "fa4864b88d32c8167009ddd3188a0e00bfb864d2610fa11c361ae1aa235f403e"
+    },
+    "inc/stm8l15x_wfe.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_wfe.h",
+      "original_sha256": "35fc68b129e1869f23ec0e6cbd697d5d7c8d69613ebc22f5c2361f36ba986102",
+      "baseline_sha256": "1ba5fac8e359099024db57cfcaa386463debc93f6b24f3126ce6a1b0ee22d9c9"
+    },
+    "inc/stm8l15x_wwdg.h": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/inc/stm8l15x_wwdg.h",
+      "original_sha256": "8b8f81f072dee5c3501c7e8a450e38784473b343c72214946205f22047063a92",
+      "baseline_sha256": "33ea71fe81b20db19847b6766e21fb832e58285d874ec2cdc550c4f8645390c3"
+    },
+    "license.pdf": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/MCD-ST Liberty SW License Agreement V2.pdf",
+      "original_sha256": "73b53ca48aca9e6a64bfc0369b99cb403a402164aaa91937772f9ad43f2a4291",
+      "baseline_sha256": "73b53ca48aca9e6a64bfc0369b99cb403a402164aaa91937772f9ad43f2a4291"
+    },
+    "package-release.html": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Release_Notes.html",
+      "original_sha256": "2b6154a10cf886969a506ab494db04b1d8903a3f94f79f88ad50aa146d73b9a7",
+      "baseline_sha256": "2b6154a10cf886969a506ab494db04b1d8903a3f94f79f88ad50aa146d73b9a7"
+    },
+    "src/stm8l15x_adc.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_adc.c",
+      "original_sha256": "e318c289de313576e8973067cd5dba2a2d40770b4ad4828e943ab96c6a9fd716",
+      "baseline_sha256": "09f8cf0d496c4c23222f72bc7918ab5d9ca8bcaa53d52e0900e8b95a8c49e44a"
+    },
+    "src/stm8l15x_beep.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_beep.c",
+      "original_sha256": "940caa9155394bdfdbd719a6cf364384ba6391516f90615c7a3cac79f54fd957",
+      "baseline_sha256": "c53d15172ad248a0a0ad6d844e18ca9ba44566b8590e2bccc90adc0a9b57417a"
+    },
+    "src/stm8l15x_clk.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_clk.c",
+      "original_sha256": "33c3932a8adf211a6831a5bda60a08aea63de77b41fe2814eef4fcffbc6cc9af",
+      "baseline_sha256": "15ec6d3cd461a0036b7e39346194793cd485f1d4eb0dd181c232e4f51ad5ff46"
+    },
+    "src/stm8l15x_dma.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_dma.c",
+      "original_sha256": "d931703fb0eee7de6f39c362a52d4cb4cde93b31a47ce7ca9bc7596ddb9ba3f0",
+      "baseline_sha256": "6c7aeac23a8af34d5d04233ccd7edb87ab8f1425c6a87165e2c9c7fa8a34a493"
+    },
+    "src/stm8l15x_exti.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_exti.c",
+      "original_sha256": "b012e8b28ebb81c6bf9f3043942288537563d8dfb701b05d8ca7a9f573b75b9d",
+      "baseline_sha256": "b225b24b1cf08495bd8781a5da955698074636d6e4ff2e402313b9fbe08ca102"
+    },
+    "src/stm8l15x_flash.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_flash.c",
+      "original_sha256": "e62f32e29e92abcdafbf3e5bf5e5ae0583de4678c5cc2b8939a7d42b849d1c6b",
+      "baseline_sha256": "3acb2921deefb058c9efeef5b5868a93d82d8c4b2181f4e133e0224d66fe1ca9"
+    },
+    "src/stm8l15x_gpio.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_gpio.c",
+      "original_sha256": "11bd955faa1c8863b37cbf4c1536cea2b7b7772d80c9485e716c16f24db946cd",
+      "baseline_sha256": "9515cdf7a8ee4db635704bac4302e43d5d70241946440425839238404f310209"
+    },
+    "src/stm8l15x_i2c.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_i2c.c",
+      "original_sha256": "77e10a753dac0e3d9a69c7eaf2585ab68be4378e0caa829095a184f7529b8e41",
+      "baseline_sha256": "76877f3859d36f39c39ae02397b675ed75a2685da072e0dc5c13c6479b5cc483"
+    },
+    "src/stm8l15x_irtim.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_irtim.c",
+      "original_sha256": "76a896118aff36d84051c1fd16bee1a01ee934c3945dac175da99609d0a925c3",
+      "baseline_sha256": "7a0977a71c5c2828ad7ffe845ce25d58d77c2704f8e0bb424c1116fe9249ad1e"
+    },
+    "src/stm8l15x_itc.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_itc.c",
+      "original_sha256": "05f307225c36ac03f60b3c0896bbe82f603f5c57ce17497c75a914fe43e33e5b",
+      "baseline_sha256": "936093e04a9340473ca09ef1f21f9e311805976d2d0f8dd5226bd55f3ead5133"
+    },
+    "src/stm8l15x_iwdg.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_iwdg.c",
+      "original_sha256": "f63b66597e03ae1679c3e5cf19d399f3d8e9b4c71db81000603cffd05315ebe8",
+      "baseline_sha256": "72a9eaef366bd5875bb90f2a31627d9102a73dd46a4092aece87f11b828d34d7"
+    },
+    "src/stm8l15x_pwr.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_pwr.c",
+      "original_sha256": "ea98b3c42135293225a36b877379549d224c0be43f9c6b7046afcbb70fa6cded",
+      "baseline_sha256": "f4646ed7d3156ac7d8d77ba02a2989dd065522ce76df351ba0747b44efbe0b78"
+    },
+    "src/stm8l15x_rst.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_rst.c",
+      "original_sha256": "3675dce0bb664bb18fe69efd5f423469d22dcdbdca321513dc5c8e43fd26c475",
+      "baseline_sha256": "3cdb29ae3b8d50c741d5527fc857fd4c931480ba00c83cea809cdd93ddd0b876"
+    },
+    "src/stm8l15x_rtc.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_rtc.c",
+      "original_sha256": "acb7396835e6db2101fa6226981ec40830368917710c3e6e079bf4627f91b911",
+      "baseline_sha256": "b8026c6e84584344515c8571876ccf3b680c1d70fb83cc1c9dcba3e919922604"
+    },
+    "src/stm8l15x_spi.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_spi.c",
+      "original_sha256": "b1359b22b702a7da27773f0e7edc2c82630dcda972a6fae6d7eca4cea8005756",
+      "baseline_sha256": "d39b5801abd458f9dac969ca0f59694ccb1d09452d5ce9fb61e8d339472b90d5"
+    },
+    "src/stm8l15x_syscfg.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_syscfg.c",
+      "original_sha256": "4a13c4dc12729dc42050972c2fded242254b4d33bea352db409a2aa1cdacdb23",
+      "baseline_sha256": "3828d783c9362afcf93594fa978392f82f8c145b3b085eed3c8a0b9818f2d5bd"
+    },
+    "src/stm8l15x_tim2.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_tim2.c",
+      "original_sha256": "87a869092c77008c2896317d3e6e8a5aa820a5fe02b24dce5f70064b8cc438f2",
+      "baseline_sha256": "f26126bf6a37d8dca26b54a3d2995f658b5fc9bf81fa25e31054caf15e2762b0"
+    },
+    "src/stm8l15x_tim3.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_tim3.c",
+      "original_sha256": "849790659b6e5d576d57c40e06b8f109a3bb536f6465892409ef9ce446aab0ea",
+      "baseline_sha256": "b93918ff552a5c7b504338a387f6159cdf1dc88638dfc11591f44c1cf483e1ab"
+    },
+    "src/stm8l15x_tim4.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_tim4.c",
+      "original_sha256": "50f24536e0b417e5ae5d1293248e1b482d19c9139f5c148202a061758e529e4e",
+      "baseline_sha256": "ee1686cdd61a1865b0b30f6e37d7b9d3a1f0326b4677794ae0c138e6665e1452"
+    },
+    "src/stm8l15x_usart.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_usart.c",
+      "original_sha256": "2b5e0e89216bb7699d21e07ceeb637611fa5c4e046847f9aacc77f750f1cfb41",
+      "baseline_sha256": "4cbda8f4a2f7d7c049a1622547c100e307d89de3caa86d0bac18cb205eb73ce1"
+    },
+    "src/stm8l15x_wfe.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_wfe.c",
+      "original_sha256": "3bfb0d3cd9885a5ce6d89e15dbd500a4612869da9f19dfaa98b138638574a2ba",
+      "baseline_sha256": "9ff0c0172040b8dff69d134ef000023fd70bc32faad62e6fd7a801dc34352a77"
+    },
+    "src/stm8l15x_wwdg.c": {
+      "member": "STM8L15x-16x-05x-AL31-L_StdPeriph_Lib/Libraries/STM8L15x_StdPeriph_Driver/src/stm8l15x_wwdg.c",
+      "original_sha256": "e2a50fb1d12ad32d4b0c430b3fa65889e291afbc6e1efaf2dabcc84499bfef24",
+      "baseline_sha256": "49fe1b2b3edde7677424a65f8776e1fb3acf7da67356ff6a4152a2dfe7276cb4"
+    }
+  }
+}

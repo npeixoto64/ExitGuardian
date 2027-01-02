@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.25)
+project(controlled_failures LANGUAGES C)
+enable_testing()
+set(CMAKE_C_STANDARD 99)
+add_library(unity STATIC "${ROOT}/third_party/unity/src/unity.c")
+target_include_directories(unity PUBLIC "${ROOT}/third_party/unity/src")
+foreach(suite unit integration)
+    add_executable(fail_${suite} fail.c
+        "${ROOT}/src/app/counter.c" "${ROOT}/src/app/controller.c"
+        "${ROOT}/tests/support/fake_output.c")
+    target_include_directories(fail_${suite} PRIVATE "${ROOT}/include" "${ROOT}/tests/support")
+    target_link_libraries(fail_${suite} PRIVATE unity)
+    if(suite STREQUAL "integration")
+        target_compile_definitions(fail_${suite} PRIVATE TEST_INTEGRATION)
+    endif()
+    add_test(NAME controlled_${suite} COMMAND fail_${suite})
+    set_tests_properties(controlled_${suite} PROPERTIES LABELS "${suite}")
+endforeach()

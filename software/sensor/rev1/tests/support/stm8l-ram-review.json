@@ -1,0 +1,11 @@
+{
+    "FLASH_GetPowerStatus": "c80e4b366959e3eb860c71d80433971f38392ab68dc976773de59c71ae67fc25",
+    "FLASH_ProgramBlock": "ad65a1648a8c191b393e661bbbde929fe7d0a6685fe59458b8f7954c8aea3398",
+    "FLASH_EraseBlock": "01e700499f1cde727bb99766e95370eefcbdd31d825d48bc8cd55543ca01ce41",
+    "FLASH_PowerRunModeConfig": "ee94103f738dc7a9a3ed82ac797ced11a054fe3874e7b0e04cedbb35c8e888e9",
+    "FLASH_WaitForLastOperation": "ec38f4154284efc9b428678d1ecff9a5dd7584e0ab77928a41ab667a7bb0f4a3",
+    "ram_erase_path": "ccb3b74dd3bbacc03086067b813931ae85bf7b20950949225e9d184d613c3939",
+    "ram_wait_accessible": "da766ec5773a45e8626b22c67eb63fa33d66764e584437297adaa2ae1c5f710c",
+    "ram_program_path": "eedd70841d2f48dd7a108b3e47eb824c0e2a89152bb4728f9b90bffe967eea27",
+    "ram_power_path": "a30db2182eb919a40e758a9a9bcd3cea7c23e85d9c39ff32ed5e914255e6e5e0"
+}

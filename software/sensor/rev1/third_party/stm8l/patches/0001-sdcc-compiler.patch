@@ -1,0 +1,133 @@
+--- a/inc/stm8l15x.h
++++ b/inc/stm8l15x.h
+@@ -88,6 +88,11 @@
+  #define _RAISONANCE_
+ #elif defined(__ICCSTM8__)
+  #define _IAR_
++#elif defined(__SDCC_stm8)
++ #define _SDCC_
++ #if !defined(STM8L05X_LD_VL) || defined(__SDCC_MODEL_LARGE)
++  #error "This SDCC port supports STM8L05X_LD_VL medium model only"
++ #endif
+ #else
+  #error "Unsupported Compiler!"          /* Compiler defines not found */
+ #endif
+@@ -147,6 +152,12 @@
+    /*!< Used with memory Models for code higher than 64K */
+   #define MEMCPY fmemcpy
+  #endif /* STM8L15X_MD or STM8L15X_MDP or STM8L05X_MD_VL or STM8AL31_L_MD*/ 
++#elif defined (_SDCC_)
++ #define FAR
++ #define NEAR
++ #define TINY
++ #define EEPROM
++ #define CONST const
+ #else /*_IAR_*/
+  #define FAR  __far
+  #define NEAR __near
+@@ -182,6 +193,8 @@
+    #define IN_RAM(a) a
+  #elif defined (_RAISONANCE_) /* __RCSTM8__ */
+    #define IN_RAM(a) a inram
++ #elif defined (_SDCC_)
++  #error "SDCC RAM execution placement is not implemented yet"
+  #else /*_IAR_*/
+   #define IN_RAM(a) __ramfunc a
+  #endif /* _COSMIC_ */
+@@ -218,6 +231,10 @@
+ #define     __O     volatile         /*!< defines 'write only' permissions    */
+ #define     __IO    volatile         /*!< defines 'read / write' permissions  */
+ 
++#if defined (_SDCC_)
++#include <stdint.h>
++#include <stdbool.h>
++#else
+ /*!< Signed integer types  */
+ typedef   signed char     int8_t;
+ typedef   signed short    int16_t;
+@@ -227,6 +244,7 @@
+ typedef unsigned char     uint8_t;
+ typedef unsigned short    uint16_t;
+ typedef unsigned long     uint32_t;
++#endif
+ 
+ /*!< STM8Lx Standard Peripheral Library old types (maintained for legacy purpose) */
+ 
+@@ -239,7 +257,11 @@
+ typedef uint8_t  u8;
+ 
+ 
++#if defined (_SDCC_)
++enum {FALSE = 0, TRUE = !FALSE};
++#else
+ typedef enum {FALSE = 0, TRUE = !FALSE} bool;
++#endif
+ 
+ typedef enum {RESET = 0, SET = !RESET} FlagStatus, ITStatus, BitStatus, BitAction;
+ 
+@@ -2920,6 +2942,16 @@
+  #define wfi() {_asm("wfi\n");} /*!<Wait For Interrupt */
+  #define wfe() {_asm("wfe\n");} /*!<Wait for event */
+  #define halt() {_asm("halt\n");} /*!<Halt */
++#elif defined(_SDCC_)
++ #define enableInterrupts() do { __asm rim __endasm; } while (0)
++ #define disableInterrupts() do { __asm sim __endasm; } while (0)
++ #define rim() enableInterrupts()
++ #define sim() disableInterrupts()
++ #define nop() do { __asm nop __endasm; } while (0)
++ #define trap() do { __asm trap __endasm; } while (0)
++ #define wfi() do { __asm wfi __endasm; } while (0)
++ #define wfe() do { __asm wfe __endasm; } while (0)
++ #define halt() do { __asm halt __endasm; } while (0)
+ #else /*_IAR*/
+  #include <intrinsics.h>
+  #define enableInterrupts()    __enable_interrupt()   /* enable interrupts */
+@@ -2934,6 +2966,11 @@
+ #endif /* _RAISONANCE_ */
+ 
+ /*============================== Interrupt vector Handling ========================*/
++
++#ifdef _SDCC_
++ #define INTERRUPT_HANDLER(a,b) void a(void) __interrupt(b)
++ #define INTERRUPT_HANDLER_TRAP(a) void a(void) __trap
++#endif
+ 
+ #ifdef _COSMIC_
+  #define INTERRUPT_HANDLER(a,b) @far @interrupt void a(void)
+--- a/inc/stm8l15x_itc.h
++++ b/inc/stm8l15x_itc.h
+@@ -254,7 +254,11 @@
+ void ITC_DeInit(void);
+ 
+ /* ITC configuration and management functions ******/ 
++#if defined (_SDCC_)
++uint8_t ITC_GetCPUCC(void) __naked;
++#else
+ uint8_t ITC_GetCPUCC(void);
++#endif
+ uint8_t ITC_GetSoftIntStatus(void);
+ void ITC_SetSoftwarePriority(IRQn_TypeDef IRQn, ITC_PriorityLevel_TypeDef ITC_PriorityLevel);
+ ITC_PriorityLevel_TypeDef ITC_GetSoftwarePriority(IRQn_TypeDef IRQn);
+--- a/src/stm8l15x_itc.c
++++ b/src/stm8l15x_itc.c
+@@ -53,9 +53,19 @@
+   * @param  None
+   * @retval CPU CC register value
+   */
++#if defined (_SDCC_)
++uint8_t ITC_GetCPUCC(void) __naked
++#else
+ uint8_t ITC_GetCPUCC(void)
++#endif
+ {
+-#ifdef _COSMIC_
++#ifdef _SDCC_
++  __asm
++    push cc
++    pop a
++    ret
++  __endasm;
++#elif defined _COSMIC_
+   _asm("push cc");
+   _asm("pop a");
+   return; /* Ignore compiler warning, the returned value is in A register */

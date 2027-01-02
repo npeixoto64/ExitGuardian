@@ -1,0 +1,50 @@
+# Tasks: integrate-stm8l-peripheral-drivers
+
+Planning artifacts are complete enough to guide implementation; the unchecked
+items below are future implementation, review, and verification work. Work in
+order through the prerequisite gates. Record commands, source/image identity,
+results and evidence for every executed case. No task authorizes hardware
+access by itself, and no historical PASS validates the migrated image.
+
+## 1. Requirements and prerequisite reviews
+- [x] 1.1 Review SWR-012 through SWR-017, retained foundation contracts, design, supporting diagram, and test-plan coverage; confirm the agreed divisor 139 and distinguish static driver support from physical peripheral validation. (SWR: SWR-001, SWR-002, SWR-003, SWR-009, SWR-011, SWR-012, SWR-013, SWR-014, SWR-015, SWR-016, SWR-017; Tests: INS-003)
+- [x] 1.2 Read the full bundled license and record applicable use/modification/redistribution conditions before vendor integration; identify package/component versions and original archive SHA256. Stop if required permissions remain unresolved. (SWR: SWR-012; Tests: INS-005)
+- [x] 1.3 Inspect all 28 source modules and relevant device instances/functions against DS9178, RM0031, and ST device guards; record the complete applicable/excluded inventory with citations and STM8L05X_LD_VL selection. Do not omit difficult SDCC ports. (SWR: SWR-013; Tests: INS-006)
+
+## 2. Vendor integration and early SDCC feasibility
+- [x] 2.1 After the license gate, integrate the applicable vendor sources, license/notices, original-file identities, and ordered reproducible patch records under the documented third-party ownership boundary. (SWR: SWR-001, SWR-012, SWR-013; Tests: INS-005, INS-006)
+- [x] 2.2 Add explicit SDCC STM8 compiler/type/memory/intrinsic support, reconcile standard/vendor header include orders, and port compiler-specific ITC/interrupt/trap assembly while preserving vendor public signatures. Keep target definitions out of portable application headers. (SWR: SWR-003, SWR-013; Tests: IT-011, ANA-002)
+- [x] 2.3 Add firmware-only driver configuration and an explicit all-applicable-module archive target. Verify SDCC/sdar transitive resolution early, preserve the application object library and native build boundary, and do not force all peripheral objects into production. (SWR: SWR-002, SWR-003, SWR-013; Tests: IT-011, IT-002, ANA-001)
+- [x] 2.4 Implement the inventory/symbol comparison and bounded per-module target-only link fixtures, including header-order and compiler-entry checks; add a disposable missing-definition negative case and document exact check commands. (SWR: SWR-013; Tests: IT-011)
+- [x] 2.5 Execute IT-011 and the compiler-specific portion of ANA-002; record actual compiler/version, archive-member, definition and calling-convention evidence. Resolve archive or API completeness failures before UART migration. (SWR: SWR-002, SWR-013; Tests: IT-011, ANA-002)
+
+## 3. RAM execution support gate
+- [x] 3.1 Inventory applicable RAM-dependent Flash operations and their callers, compiler helpers, constants and interrupt/return preconditions; establish a documented RAM/load-section and copy-symbol plan using the actual SDCC linker. (SWR: SWR-017; Tests: IT-012, ANA-002)
+- [x] 3.2 Implement required RAM-code placement and initialization/copy support while preserving vendor signatures; separate always-Flash-safe operations from RAM-dependent objects where needed and keep optional RAM allocation out of the UART-only path. (SWR: SWR-002, SWR-013, SWR-017; Tests: IT-012, ANA-002, ANA-001)
+- [x] 3.3 Implement the target-only RAM link fixture and placement checks, including disposable unavailable-Flash-dependency and stack-overlap negative cases. Never add flashing or native CTest dependencies for these fixtures. (SWR: SWR-002, SWR-003, SWR-017; Tests: IT-012)
+- [x] 3.4 Execute IT-012 and complete ANA-002: account for load/run addresses, initialization, full execution/return paths, code/data/helper accessibility and RAM budget below 0x0300. If infeasible or incomplete, stop for a design/scope decision rather than stubbing or silently excluding APIs. (SWR: SWR-013, SWR-017; Tests: IT-012, ANA-002)
+
+## 4. Baud calculation and UART migration
+- [x] 4.1 Implement the overflow-safe nearest-divisor correction as a distinct vendor patch with a small private hardware-independent helper used by USART_Init. Define valid input/divisor limits and reject invalid private-helper inputs without changing the public USART API. Preserve BRR2-before-BRR1 writes. (SWR: SWR-012, SWR-015; Tests: INS-005, UT-005, ANA-003)
+- [x] 4.2 Add UT-005 using the production helper, fixed vectors, a wider-integer reference, half-step and representability boundaries, zero inputs and large intermediate-value cases; register it in the native unit suite without ST device headers. (SWR: SWR-003, SWR-015; Tests: UT-005, IT-002)
+- [x] 4.3 Build and execute focused UT-005, recording exact results and the production-helper linkage. Do not accept an independent copy of the calculation as the implementation under test. (SWR: SWR-015; Tests: UT-005)
+- [x] 4.4 Replace UART clock/GPIO/remap/USART configuration and transfers with vendor APIs; retain existing interfaces, HSI/LSE prechecks and trim, single SR snapshot before DR, 65535-read limits, receive-error handling and TC completion including empty strings. Remove the duplicate numeric register map. (SWR: SWR-011, SWR-014, SWR-015, SWR-016; Tests: INS-007, ANA-003, IT-010)
+- [x] 4.5 Execute INS-007 and ANA-003 against source and SDCC output, verifying exact remap/GPIO/control-register effects, bounded vendor call paths, divisor 139 and 0x0B/0x08 write ordering. Record any deviation before proceeding. (SWR: SWR-011, SWR-014, SWR-015, SWR-016; Tests: INS-007, ANA-003)
+
+## 5. Host regressions and target-build evidence
+- [x] 5.1 Review existing parser/service boundary and state-transition coverage; add only missing cases relevant to the unchanged interface and execute focused UT-004/IT-010 after UART integration. Keep tests portable with the existing UART fake. (SWR: SWR-011, SWR-014, SWR-016; Tests: UT-004, IT-010)
+- [x] 5.2 Build and run the complete native unit and integration suites, including new UT-005 and existing discovery/failure checks; retain logs and distinguish simulated results from hardware validation. (SWR: SWR-003, SWR-004, SWR-005, SWR-006, SWR-007, SWR-008, SWR-009, SWR-011, SWR-015, SWR-016; Tests: UT-001, UT-002, UT-003, UT-004, UT-005, IT-003, IT-004, IT-005, IT-006, IT-007, IT-008, IT-010)
+- [x] 5.3 Execute a clean target build and rerun full driver/RAM fixture verification after all patches; capture image, map, module/symbol coverage, compiler output and source/archive identity. (SWR: SWR-002, SWR-013, SWR-017; Tests: IT-001, IT-011, IT-012, ANA-002)
+- [x] 5.4 Execute native/target isolation checks with the existing sentinel and build-order workflow; prove zero native SDCC invocations and no native MMIO source or target-fixture dependency. (SWR: SWR-003, SWR-013; Tests: IT-002)
+- [x] 5.5 Execute production resource analysis, extending existing checks for any new load/run sections without weakening bounds; record Flash/static/RAM-code bytes, selected archive members, startup SP and changed call-depth risks. Preserve the stack reservation and label high-water usage unmeasured. (SWR: SWR-002, SWR-013; Tests: ANA-001)
+- [x] 5.6 Reproduce the final adapted dependency from the recorded baseline and patches and complete INS-005/INS-006 against the final sources/build list; record all local changes, not only the initial import. (SWR: SWR-001, SWR-012, SWR-013; Tests: INS-005, INS-006)
+
+## 6. Target UART validation
+- [x] 6.1 Obtain separate hardware authorization and verify target/adapter voltage, SWIM/UART wiring, exclusive serial access, settings, and migrated firmware checksum. If prerequisites are absent, record NOT RUN and leave target execution incomplete. (SWR: SWR-008, SWR-009, SWR-011, SWR-014; Tests: SVT-001)
+- [x] 6.2 With authorization, flash the verified migrated image using the existing ST-Link V2 procedure if required, retain the flash log and identity, and reset/quiesce for validation. Do not program the link-only RAM fixtures or exercise Flash-write APIs. (SWR: SWR-009, SWR-011, SWR-014; Tests: SVT-001)
+- [x] 6.3 Execute the existing SVT-001 runner at 115200 8-N-1 with the five-second deadline and a fresh evidence directory; capture the matching response, summary/transcript, return code and actual image identity. Mark complete only after a real passing run with complete evidence. (SWR: SWR-006, SWR-009, SWR-011, SWR-014; Tests: SVT-001)
+
+## 7. Documentation and completion review
+- [x] 7.1 Update ownership/build instructions, vendor provenance and adaptation notes, device inventory, UART register/baud rationale, RAM initialization/interrupt preconditions and memory documentation; keep the design/diagram aligned with implemented decisions. (SWR: SWR-001, SWR-002, SWR-012, SWR-013, SWR-014, SWR-015, SWR-016, SWR-017; Tests: INS-005, INS-006, INS-007, ANA-001, ANA-002, ANA-003)
+- [x] 7.2 Reconcile tests/traceability.md, tests/verification.md and the change test summary with actual execution evidence for every new and affected requirement; preserve previous results as historical and explicitly identify FAIL, NOT RUN, BLOCKED, and unmeasured risks. (SWR: SWR-009, SWR-012, SWR-013, SWR-014, SWR-015, SWR-016, SWR-017; Tests: INS-003)
+- [x] 7.3 Review the final implementation against all acceptance scenarios, execute INS-003 and strict OpenSpec validation, and confirm no missing license, inventory, RAM-path, memory-fit or real UART gate is hidden by planning completion. Do not mark implementation complete while mandatory evidence is absent. (SWR: SWR-001, SWR-002, SWR-003, SWR-009, SWR-011, SWR-012, SWR-013, SWR-014, SWR-015, SWR-016, SWR-017; Tests: INS-003, INS-005, INS-006, INS-007, IT-001, IT-002, IT-011, IT-012, UT-004, UT-005, IT-010, ANA-001, ANA-002, ANA-003, SVT-001)

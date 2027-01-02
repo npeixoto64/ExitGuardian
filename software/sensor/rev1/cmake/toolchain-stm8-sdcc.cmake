@@ -1,8 +1,13 @@
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR stm8)
-
-find_program(SDCC sdcc REQUIRED)
-set(CMAKE_C_COMPILER ${SDCC})
+find_program(STM8_SDCC sdcc REQUIRED)
+find_program(STM8_SDAR sdar REQUIRED)
+set(CMAKE_C_COMPILER "${STM8_SDCC}")
+set(CMAKE_AR "${STM8_SDAR}")
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
-
-set(CMAKE_C_FLAGS_INIT "-mstm8 --std-c11 --opt-code-size")
+set(CMAKE_C_FLAGS_INIT "-mstm8 --model-medium --std-c99 --opt-code-size --stack-loc 0x03ff")
+set(CMAKE_C_FLAGS_RELEASE "" CACHE STRING "Profile-independent compiler policy is in CMAKE_C_FLAGS" FORCE)
+set(CMAKE_C_FLAGS_DEBUG "" CACHE STRING "Profile-independent compiler policy is in CMAKE_C_FLAGS" FORCE)
+set(CMAKE_EXE_LINKER_FLAGS_RELEASE "" CACHE STRING "Profile-independent linker policy is in CMAKE_EXE_LINKER_FLAGS" FORCE)
+set(CMAKE_EXE_LINKER_FLAGS_DEBUG "" CACHE STRING "Profile-independent linker policy is in CMAKE_EXE_LINKER_FLAGS" FORCE)
+set(CMAKE_EXE_LINKER_FLAGS_INIT "--out-fmt-ihx --code-loc 0x8000 --code-size 0x2000 --data-loc 0x0001 --iram-size 0x0400 -Wl-bSSEG=0x0300")

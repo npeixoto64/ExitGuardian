@@ -1,0 +1,8 @@
+[
+  "0001-sdcc-compiler.patch",
+  "0002-case-sensitive-includes.patch",
+  "0003-low-density-ri-reset.patch",
+  "0004-i2c-divider-width.patch",
+  "0005-sdcc-ram-object.patch",
+  "0006-nearest-usart-divisor.patch"
+]

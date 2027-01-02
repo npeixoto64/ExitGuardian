@@ -1,0 +1,87 @@
+--- a/inc/stm8l15x.h
++++ b/inc/stm8l15x.h
+@@ -194,7 +194,7 @@
+  #elif defined (_RAISONANCE_) /* __RCSTM8__ */
+    #define IN_RAM(a) a inram
+  #elif defined (_SDCC_)
+-  #error "SDCC RAM execution placement is not implemented yet"
++  #define IN_RAM(a) a
+  #else /*_IAR_*/
+   #define IN_RAM(a) __ramfunc a
+  #endif /* _COSMIC_ */
+--- a/src/stm8l15x_flash.c
++++ b/src/stm8l15x_flash.c
+@@ -171,6 +171,7 @@
+   *            @arg FLASH_ProgramTime_TProg: Programming time fixed at tprog 
+   * @retval None
+   */
++#if !defined (STM8L_RAM_OBJECT)
+ void FLASH_SetProgrammingTime(FLASH_ProgramTime_TypeDef FLASH_ProgTime)
+ {
+   /* Check parameter */
+@@ -636,29 +637,29 @@
+    erased or corrupted, so it may be desirable to perform the copy again. 
+    Depending on the application memory model, the memcpy() or fmemcpy() functions
+    should be used to perform the copy.
+-      • In case your project uses the SMALL memory model (code smaller than 64K),
++      ï¿½ In case your project uses the SMALL memory model (code smaller than 64K),
+        memcpy()function is recommended to perform the copy
+-      • In case your project uses the LARGE memory model, functions can be 
++      ï¿½ In case your project uses the LARGE memory model, functions can be 
+       everywhere in the 24-bits address space (not limited to the first 64KB of
+       code), In this case, the use of memcpy() function will not be appropriate,
+       you need to use the specific fmemcpy() function (which copies objects with
+       24-bit addresses).
+       - The linker automatically defines 2 symbols for each inram function:
+-           • __address__functionname is a symbol that holds the Flash address 
++           ï¿½ __address__functionname is a symbol that holds the Flash address 
+            where the given function code is stored.
+-           • __size__functionname is a symbol that holds the function size in bytes.
++           ï¿½ __size__functionname is a symbol that holds the function size in bytes.
+      And we already have the function address (which is itself a pointer)
+   4- In main.c file these two steps should be performed for each inram function:
+-     • Import the "__address__functionname" and "__size__functionname" symbols
++     ï¿½ Import the "__address__functionname" and "__size__functionname" symbols
+        as global variables:
+          extern int __address__functionname; // Symbol holding the flash address
+          extern int __size__functionname;    // Symbol holding the function size
+-     • In case of SMALL memory model use, Call the memcpy() function to copy the
++     ï¿½ In case of SMALL memory model use, Call the memcpy() function to copy the
+       inram function to the RAM destination address:
+                 memcpy(functionname, // RAM destination address
+                       (void*)&__address__functionname, // Flash source address
+                       (int)&__size__functionname); // Code size of the function
+-     • In case of LARGE memory model use, call the fmemcpy() function to copy 
++     ï¿½ In case of LARGE memory model use, call the fmemcpy() function to copy 
+      the inram function to the RAM destination address:
+                  memcpy(functionname, // RAM destination address
+                       (void @far*)&__address__functionname, // Flash source address
+@@ -716,6 +717,9 @@
+   *            @arg FLASH_Power_On: Flash program and data EEPROM not in IDDQ 
+   * @retval None
+   */
++#endif
++
++#if defined (STM8L_RAM_OBJECT) || !defined (_SDCC_)
+ IN_RAM(void FLASH_PowerRunModeConfig(FLASH_Power_TypeDef FLASH_Power))
+ {
+   /* Check parameter */
+@@ -905,6 +909,8 @@
+   return((FLASH_Status_TypeDef)flagstatus);
+ }
+ 
++#endif
++
+ #if defined (_COSMIC_) && defined (RAM_EXECUTION)
+  /* End of FLASH_CODE section */
+  #pragma section ()
+--- /dev/null
++++ b/src/stm8l15x_flash_ram.c
+@@ -0,0 +1,6 @@
++#if !defined (__SDCC_stm8)
++#error "This RAM object requires SDCC STM8"
++#endif
++#define STM8L_RAM_OBJECT
++#pragma codeseg RAMCODE
++#include "stm8l15x_flash.c"
+\ No newline at end of file

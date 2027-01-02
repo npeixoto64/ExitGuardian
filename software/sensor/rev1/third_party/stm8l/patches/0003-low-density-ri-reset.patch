@@ -1,0 +1,13 @@
+--- a/src/stm8l15x_syscfg.c
++++ b/src/stm8l15x_syscfg.c
+@@ -118,8 +118,10 @@
+   */
+ void SYSCFG_RIDeInit(void)
+ {
++#if !defined (STM8L05X_LD_VL)
+   RI->ICR1   = RI_ICR1_RESET_VALUE;     /*!< Set RI->ICR1 to reset value */
+   RI->ICR2   = RI_ICR2_RESET_VALUE;     /*!< Set RI->ICR2 to reset value */
++#endif
+   RI->IOSR1  = RI_IOSR1_RESET_VALUE;    /*!< Set RI->IOSR1 to reset value */
+   RI->IOSR2  = RI_IOSR2_RESET_VALUE;    /*!< Set RI->IOSR2 to reset value */
+   RI->IOSR3  = RI_IOSR3_RESET_VALUE;    /*!< Set RI->IOSR3 to reset value */

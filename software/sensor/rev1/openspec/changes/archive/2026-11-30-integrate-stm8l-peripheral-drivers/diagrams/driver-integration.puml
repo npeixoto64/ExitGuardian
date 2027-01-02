@@ -1,0 +1,47 @@
+@startuml
+title STM8L driver integration and verification boundaries
+left to right direction
+
+package "Firmware build (SDCC)" {
+  component "Portable application" as TargetApp
+  interface "platform_uart_*" as UartApi
+  component "STM8 UART adapter\nBounded polling policies" as Adapter
+  component "ST driver archive\nAll applicable modules compiled" as Drivers
+  component "Private baud helper\nNo device headers" as TargetBaud
+  component "Optional RAM-code initialization\ns_RAMCODE / l_RAMCODE\n512-byte Flash load reservation" as RamInit
+  component "Post-link packer\nRAMCODE at 0x0100 -> Flash load" as Packer
+  component "Explicit target-only\ncompile/link fixtures" as Fixtures
+  TargetApp --> UartApi
+  UartApi --> Adapter
+  Adapter --> Drivers : referenced members
+  Drivers --> TargetBaud : USART initialization
+  Fixtures --> Drivers : symbols and compiler paths
+  Fixtures --> RamInit : RAM execution path
+  RamInit --> Drivers : prepare RAM routines
+  Packer --> RamInit : relocated load bytes
+}
+
+node "STM8L051F3P6" as Mcu
+Drivers --> Mcu : MMIO / CPU operations
+
+package "Native tests (no SDCC or MMIO)" {
+  component "Portable application\nand UART fake" as HostApp
+  component "UT-004 / IT-010" as ServiceTests
+  component "UT-005" as BaudTests
+  component "Same private baud helper" as HostBaud
+  ServiceTests --> HostApp
+  BaudTests --> HostBaud
+}
+
+note bottom of Fixtures
+  Never flashed automatically.
+  RAM analysis is not a physical write test.
+  IT-012 pins reviewed instructions and rejects
+  Flash dependencies and stack overlap.
+end note
+
+note bottom of Mcu
+  SVT-001 requires separate authorization
+  and evidence for the migrated image.
+end note
+@enduml
