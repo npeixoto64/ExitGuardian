@@ -4,6 +4,6 @@
 //#define TRANSMITTER
 #define DEBUG
 
-#define PACKET_LENGTH 4
+#define PACKET_LENGTH 5
 
 #endif

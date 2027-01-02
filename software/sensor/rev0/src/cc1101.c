@@ -216,21 +216,14 @@ void cc1101_config_gfsk_868_tx_fixed(uint8_t pkt_size)
     cc1101_strobe(CC1101_SCAL);
 }
 
-void cc1101_send_msg(const uint32_t chip_id)
+void cc1101_send_msg(const uint8_t* packet)
 {
-    uint8_t payload[4];
-
-    payload[0] = (uint8_t)(chip_id >> 24);
-    payload[1] = (uint8_t)(chip_id >> 16);
-    payload[2] = (uint8_t)(chip_id >> 8);
-    payload[3] = (uint8_t)(chip_id);
-
     // Make sure we're in a sane state and TX FIFO is empty
     cc1101_strobe(CC1101_SIDLE);
     cc1101_strobe(CC1101_SFTX);
 
     // Load payload (fixed length mode => NO length byte)
-    cc1101_write_burst(CC1101_TXFIFO, payload, 4);
+    cc1101_write_burst(CC1101_TXFIFO, packet, 5);
     //cc1101_write_burst(CC1101_TXFIFO, buffer, len);
 
     // Start TX (radio will send preamble+sync automatically, then payload, then CRC if enabled) :contentReference[oaicite:25]{index=25}
@@ -323,20 +316,14 @@ static void cc1101_restart_rx(void)
     cc1101_strobe(CC1101_SRX);
 }
 
-void cc1101_recv_msg(uint32_t *value)
+void cc1101_recv_msg(uint8_t* packet)
 {
-    uint8_t payload[4];
     uint8_t rx_bytes = cc1101_read_status(CC1101_RXBYTES);
     send_string("\r\nRXBYTES: ");
     send_uint8_t(rx_bytes);
     if (rx_bytes > 0)
     {
-        cc1101_read_rxfifo(CC1101_RXFIFO, payload, rx_bytes);
-
-        *value = ((uint32_t)payload[0] << 24) |
-                    ((uint32_t)payload[1] << 16) |
-                    ((uint32_t)payload[2] <<  8) |
-                    ((uint32_t)payload[3] <<  0);
+        cc1101_read_rxfifo(CC1101_RXFIFO, packet, rx_bytes);
     }
     return;
 }

@@ -77,8 +77,8 @@
 
 void cc1101_config_gfsk_868_tx_fixed(uint8_t pkt_size);
 void cc1101_config_gfsk_868_rx_fixed(uint8_t pkt_size);
-void cc1101_send_msg(const uint32_t chip_id);
-void cc1101_recv_msg(uint32_t *value);
+void cc1101_send_msg(const uint8_t* packet);
+void cc1101_recv_msg(uint8_t* packet);
 void cc1101_go_to_sleep(void);
 void cc1101_wake_up(void);
 

@@ -112,6 +112,11 @@ static inline void led_turn_on(void)
     g_led.off_flag = 0;
 }
 
+static inline void led_toggle(void)
+{
+    GPIO_ToggleBits(GPIOB, GPIO_Pin_0);
+}
+
 static inline void led_turn_off(void)
 {
     GPIO_ResetBits(GPIOB, GPIO_Pin_0);
@@ -157,14 +162,15 @@ static void log_sensor_status(uint8_t battery_capacity, button_action_t btn_acti
 #define log_battery_level(raw, level)
 #endif
 
-static void transmit_sensor_status(uint32_t value)
+static void transmit_sensor_status(uint8_t* value)
 {
     cc1101_send_msg(value);
     send_string("\r\nSend packet: 0x");
-    send_hex_byte((value >> 24) & 0xFF);
-    send_hex_byte((value >> 16) & 0xFF);
-    send_hex_byte((value >> 8) & 0xFF);
-    send_hex_byte(value & 0xFF);
+    send_hex_byte(value[0]);
+    send_hex_byte(value[1]);
+    send_hex_byte(value[2]);
+    send_hex_byte(value[3]);
+    send_hex_byte(value[4]);
 }
 
 static volatile uint8_t  g_irq_cc1101_flag = 0;
@@ -237,14 +243,14 @@ int main(void)
 
     // LED startup sequence
     led_hold_on_for_duration(LED_ON_STARTUP_HOLD_TICKS);
-    //led_turn_off();
-    send_string("\r\nled_turn_off()");
+    led_turn_off();
 
     // Initialize system state
     chip_id_hash = device_id_get_hash();
     //g_reed.current_state = (GPIO_ReadInputPin(GPIOA, GPIO_Pin_2) != 0) ? 1 : 0;
 
-    uint32_t counter = 0;
+    uint8_t counter = 0;
+    uint8_t sensor_status[5] = {0x55, 0x00, 0xFF, 0xAA, 0x00};
 
     while (1)
     {
@@ -253,7 +259,9 @@ int main(void)
 
         // Process button input
 #ifdef TRANSMITTER
-        transmit_sensor_status(counter++);
+        counter++;
+        sensor_status[4] = counter;
+        transmit_sensor_status(sensor_status);
 #endif
 
         // Handle radio transmission completion
@@ -261,19 +269,19 @@ int main(void)
         {
             g_irq_cc1101_flag = 0;
 #ifndef TRANSMITTER
-            cc1101_recv_msg(&counter);
+            cc1101_recv_msg(sensor_status);
             send_string("\r\nReceived packet: 0x");
-            send_hex_byte((counter >> 24) & 0xFF);
-            send_hex_byte((counter >> 16) & 0xFF);
-            send_hex_byte((counter >> 8) & 0xFF);
-            send_hex_byte(counter & 0xFF);
+            send_hex_byte(sensor_status[0]);
+            send_hex_byte(sensor_status[1]);
+            send_hex_byte(sensor_status[2]);
+            send_hex_byte(sensor_status[3]);
+            send_hex_byte(sensor_status[4]);
             send_string("\r\nRX done");
 #else
             send_string("\r\nTX done");
 #endif
+            led_toggle();
         }
-
-        //GPIO_ToggleBits(GPIOB, GPIO_Pin_0);
 
         timer = g_tim2_ticks;
         while (ticks_elapsed_since(timer) < LED_ON_STARTUP_HOLD_TICKS) {}
